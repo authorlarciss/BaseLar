@@ -1,9 +1,12 @@
 """Точка входа текущей версии проекта."""
 
+from nu.psi.bootstrap import build_application
+
 
 def main() -> None:
     """Запуск проекта."""
-    print("BaseLar nu v0.0.0 — инвариантный шаблон готов к использованию.")
+    app = build_application()
+    app.run()
 
 
 if __name__ == "__main__":
