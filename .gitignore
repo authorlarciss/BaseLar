@@ -39,3 +39,6 @@ Thumbs.db
 # Логи
 *.log
 logs/
+
+# import-linter
+.import_linter_cache/

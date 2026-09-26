@@ -2,7 +2,11 @@ name: CI
 
 on:
   push:
-    branches: [nu, omega, "omicron/**", "iota/**"]
+    branches: [nu,
+               omega,
+               omicron,
+               "omicron/**",
+               "iota/**"]
   pull_request:
     branches: [nu, omega]
 
@@ -24,6 +28,9 @@ jobs:
 
       - name: Lint (ruff)
         run: ruff check nu tau
+
+      - name: Check import rules (import-linter)
+        run: lint-imports
 
       - name: Check formatting (black)
         run: black --check nu tau

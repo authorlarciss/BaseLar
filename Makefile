@@ -1,4 +1,4 @@
-.PHONY: help install venv lint format test run clean
+.PHONY: help install venv lint lint-imports format test run clean
 
 PYTHON := python3
 VENV := .venv
@@ -26,6 +26,9 @@ install: venv
 
 lint:
 	$(VENV)/bin/ruff check nu tau
+
+lint-imports:
+	$(VENV)/bin/lint-imports
 
 format:
 	$(VENV)/bin/black nu tau
