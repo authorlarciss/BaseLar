@@ -2,13 +2,24 @@ name: CI
 
 on:
   push:
-    branches: [nu,
-               omega,
-               omicron,
-               "omicron/**",
-               "iota/**"]
+    branches:
+      - nu
+      - omega
+      - "omicron/**"
+      - "iota/**"
+      - "alpha/**"
+      - "beta/**"
+      - "gamma/**"
+      - "delta/**"
+      - "epsilon/**"
+      - "zeta/**"
+      - "lambda/**"
+      - "tau/**"
+      - "sigma/**"
   pull_request:
-    branches: [nu, omega]
+    branches:
+      - nu
+      - omega
 
 jobs:
   lint-and-test:
@@ -16,27 +27,31 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - name: Install uv
+        uses: astral-sh/setup-uv@v3
         with:
-          python-version: "3.14"
+          version: "latest"
+          enable-cache: true
+
+      - name: Set up Python 3.13
+        run: uv python install 3.13
 
       - name: Install dependencies
         run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements-dev.txt
+          uv venv
+          uv pip install -r requirements-dev.txt
 
       - name: Lint (ruff)
-        run: ruff check nu tau
-
-      - name: Check import rules (import-linter)
-        run: lint-imports
+        run: .venv/bin/ruff check nu tau
 
       - name: Check formatting (black)
-        run: black --check nu tau
+        run: .venv/bin/black --check nu tau
 
       - name: Check imports (isort)
-        run: isort --check-only nu tau
+        run: .venv/bin/isort --check-only nu tau
+
+      - name: Check import rules (import-linter)
+        run: .venv/bin/lint-imports
 
       - name: Run tests
-        run: pytest
+        run: .venv/bin/pytest

@@ -7,7 +7,7 @@ name = "baselar"
 dynamic = ["version"]
 description = "BaseLar — инвариантный шаблон греческих проектов"
 readme = "README.md"
-requires-python = ">=3.13"
+requires-python = ">=3.13,<3.15"
 authors = [
     { name = "authorlarciss", email = "author.larciss@gmail.com" }
 ]
@@ -21,6 +21,7 @@ dev = [
     "ruff>=0.4",
     "pytest>=8.0",
     "pytest-cov>=5.0",
+    "import-linter>=2.0",
 ]
 
 [tool.setuptools.dynamic]
@@ -52,6 +53,9 @@ src = ["nu", "tau"]
 select = ["E", "F", "W", "I", "N", "UP", "B", "C4", "SIM"]
 ignore = ["E501"]
 
+[tool.ruff.lint.isort]
+known-first-party = ["nu", "tau"]
+
 [tool.ruff.lint.per-file-ignores]
 "__init__.py" = ["F401"]
 
@@ -67,17 +71,14 @@ pythonpath = ["."]
 root_package = "nu"
 include_external_packages = false
 
-# ============================================================
-# Правило 1. Только psi и main работают с bootstrap/application/context.
-# ============================================================
 [[tool.importlinter.contracts]]
 name = "Only psi may import psi.bootstrap, psi.application, psi.context"
 type = "forbidden"
 source_modules = [
     "nu.alpha",
     "nu.beta",
-    "nu.delta",
     "nu.gamma",
+    "nu.delta",
     "nu.epsilon",
     "nu.zeta",
     "nu.iota",
@@ -90,18 +91,14 @@ forbidden_modules = [
     "nu.psi.context",
 ]
 
-# ============================================================
-# Правило 2. Модули независимы друг от друга.
-# Все связи — только через nu.psi.contracts.
-# ============================================================
 [[tool.importlinter.contracts]]
-name = "Modules are independent; all links go through psi.contracts"
+name = "Modules are independent"
 type = "independence"
 modules = [
     "nu.alpha",
     "nu.beta",
-    "nu.delta",
     "nu.gamma",
+    "nu.delta",
     "nu.epsilon",
     "nu.zeta",
     "nu.iota",
@@ -121,9 +118,6 @@ ignore_imports = [
 ]
 unmatched_ignore_imports_alerting = "none"
 
-# ============================================================
-# Правило 3. Psi не импортирует _internal ни одного модуля.
-# ============================================================
 [[tool.importlinter.contracts]]
 name = "Psi does not import _internal of any module"
 type = "forbidden"
@@ -131,8 +125,8 @@ source_modules = ["nu.psi"]
 forbidden_modules = [
     "nu.alpha._internal",
     "nu.beta._internal",
-    "nu.delta._internal",
     "nu.gamma._internal",
+    "nu.delta._internal",
     "nu.epsilon._internal",
     "nu.zeta._internal",
     "nu.iota._internal",
