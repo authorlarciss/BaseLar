@@ -1,4 +1,4 @@
-.PHONY: help venv install install-pip lint lint-imports format test run clean
+.PHONY: help install install-pip lock lint lint-imports format test run clean
 
 PYTHON := python3
 VENV := .venv
@@ -11,8 +11,9 @@ LINT_IMPORTS := $(VENV)/bin/lint-imports
 
 help:
 	@echo "Доступные команды:"
-	@echo "  make install       — установить зависимости через uv (рекомендуется)"
+	@echo "  make install       — установить зависимости через uv sync (рекомендуется)"
 	@echo "  make install-pip   — установить зависимости через venv+pip (fallback)"
+	@echo "  make lock          — обновить uv.lock после изменения зависимостей"
 	@echo "  make lint          — запустить ruff"
 	@echo "  make lint-imports  — запустить import-linter"
 	@echo "  make format        — black + isort"
@@ -22,15 +23,18 @@ help:
 
 install:
 	@command -v uv >/dev/null 2>&1 || (echo "uv not found. Install it or use 'make install-pip'."; exit 1)
-	uv venv
-	uv pip install -r requirements-dev.txt
+	uv sync --extra dev
 	$(PRECOMMIT) install
 
 install-pip:
 	$(PYTHON) -m venv $(VENV)
 	$(VENV)/bin/pip install --upgrade pip
-	$(VENV)/bin/pip install -r requirements-dev.txt
+	$(VENV)/bin/pip install -e ".[dev]"
 	$(PRECOMMIT) install
+
+lock:
+	@command -v uv >/dev/null 2>&1 || (echo "uv not found."; exit 1)
+	uv lock
 
 lint:
 	$(RUFF) check nu tau
