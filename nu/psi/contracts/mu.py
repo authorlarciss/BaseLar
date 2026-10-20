@@ -1,7 +1,5 @@
 """Контракт mu для внешнего использования."""
 
-from nu.mu.contract import MuContract
+from nu.mu.public import __version__ as __version__
 
-__version__ = MuContract.__version__
-
-__all__ = ["MuContract", "__version__"]
+__all__ = ["__version__"]

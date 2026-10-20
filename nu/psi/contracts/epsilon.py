@@ -1,5 +1,6 @@
-"""Контракт Epsilon для внешнего использования."""
+"""Контракт epsilon для внешнего использования.
 
-from nu.epsilon.contract import EpsilonContract
+Публичный API пока пуст. Наполняется в конкретном проекте.
+"""
 
-__all__ = ["EpsilonContract"]
+__all__: list[str] = []

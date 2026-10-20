@@ -1,6 +1,5 @@
-"""Публичный API проекта."""
+"""BaseLar — инвариантный шаблон греческих проектов."""
 
-from nu.mu.version import __version__
-from nu.psi.application import Application
+from nu.psi.contracts.mu import __version__ as __version__
 
-__all__ = ["Application", "__version__"]
+__all__ = ["__version__"]

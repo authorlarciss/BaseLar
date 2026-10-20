@@ -1,5 +1,6 @@
-"""Контракт Zeta для внешнего использования."""
+"""Контракт zeta для внешнего использования.
 
-from nu.zeta.contract import ZetaContract
+Публичный API пока пуст. Наполняется в конкретном проекте.
+"""
 
-__all__ = ["ZetaContract"]
+__all__: list[str] = []

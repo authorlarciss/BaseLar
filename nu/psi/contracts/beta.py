@@ -1,5 +1,6 @@
-"""Контракт Beta для внешнего использования."""
+"""Контракт beta для внешнего использования.
 
-from nu.beta.contract import BetaContract
+Публичный API пока пуст. Наполняется в конкретном проекте.
+"""
 
-__all__ = ["BetaContract"]
+__all__: list[str] = []

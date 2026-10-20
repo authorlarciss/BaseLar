@@ -1,5 +1,6 @@
-"""Контракт Sigma для внешнего использования."""
+"""Контракт sigma для внешнего использования.
 
-from nu.sigma.contract import SigmaContract
+Публичный API пока пуст. Наполняется в конкретном проекте.
+"""
 
-__all__ = ["SigmaContract"]
+__all__: list[str] = []

@@ -1,7 +1,7 @@
 """Application — точка входа проекта."""
 
-from nu.mu.version import __version__
 from nu.psi.context import Context
+from nu.psi.contracts.mu import __version__ as __version__
 
 
 class Application:
@@ -13,3 +13,6 @@ class Application:
     def run(self) -> None:
         """Запуск проекта. В шаблоне — заглушка."""
         print(f"BaseLar nu v{__version__} — шаблон готов к использованию.")
+
+
+__all__ = ["Application"]

@@ -1,5 +1,4 @@
-"""Метаданные проекта (машиночитаемые)."""
+"""Модуль mu.
 
-from nu.mu.version import __version__
-
-__all__ = ["__version__"]
+Публичный API — в `nu.mu.public`.
+"""

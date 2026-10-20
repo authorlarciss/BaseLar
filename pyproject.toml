@@ -25,7 +25,7 @@ dev = [
 ]
 
 [tool.setuptools.dynamic]
-version = { attr = "nu.mu.version.__version__" }
+version = { attr = "nu.mu.public.__version__" }
 
 [tool.setuptools.packages.find]
 where = ["."]

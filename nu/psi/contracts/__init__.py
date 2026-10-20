@@ -3,25 +3,24 @@
 Модули импортируют контракты конкретных модулей через подмодули:
 `nu.psi.contracts.alpha`, `nu.psi.contracts.beta` и т.д.
 
-Агрегат `Contracts` — удобная точка доступа для инструментов и тестов,
-но сами модули его не используют (иначе возникнет циклический импорт).
+Агрегат `Contracts` — удобная точка доступа для инструментов и тестов.
 """
 
 from . import alpha, beta, delta, epsilon, gamma, iota, mu, sigma, zeta
 
 
 class Contracts:
-    """Namespace со ссылками на контракты всех модулей."""
+    """Namespace со ссылками на модули-контракты."""
 
-    alpha = alpha.AlphaContract
-    beta = beta.BetaContract
-    gamma = gamma.GammaContract
-    delta = delta.DeltaContract
-    epsilon = epsilon.EpsilonContract
-    zeta = zeta.ZetaContract
-    iota = iota.IotaContract
-    sigma = sigma.SigmaContract
-    mu = mu.MuContract
+    alpha = alpha
+    beta = beta
+    gamma = gamma
+    delta = delta
+    epsilon = epsilon
+    zeta = zeta
+    iota = iota
+    sigma = sigma
+    mu = mu
 
 
 __all__ = [

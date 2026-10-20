@@ -1,5 +1,6 @@
-"""Контракт Iota для внешнего использования."""
+"""Контракт iota для внешнего использования.
 
-from nu.iota.contract import IotaContract
+Публичный API пока пуст. Наполняется в конкретном проекте.
+"""
 
-__all__ = ["IotaContract"]
+__all__: list[str] = []
