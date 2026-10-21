@@ -2,7 +2,10 @@
 
 from nu.psi.context import Context
 from nu.psi.contracts.mu import __version__ as __version__
+from nu.psi.contracts.sigma import get_logger
 from nu.psi.interfaces import IApplication
+
+logger = get_logger(__name__)
 
 
 class Application(IApplication):
@@ -35,7 +38,9 @@ class Application(IApplication):
 
     async def run(self) -> None:
         """Запуск проекта. В шаблоне — заглушка."""
+        logger.info("Application starting, version=%s", __version__)
         print(f"BaseLar nu v{__version__} — шаблон готов к использованию.")
+        logger.info("Application finished")
 
 
 __all__ = ["Application"]
