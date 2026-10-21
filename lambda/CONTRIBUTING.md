@@ -17,7 +17,6 @@ Conventional Commits:
 
 ## Перед коммитом
 
-Запусти:
 ```bash
 make format
 make lint
@@ -59,7 +58,7 @@ Pre-commit hooks сделают часть этого автоматически
 
 **Исключение для `psi`:** композиционный корень может импортировать
 модули напрямую (для сборки в `bootstrap`), но не имеет права трогать
-их `_internal/`.
+их `_internal/` (кроме цепочки через `public/resolver.py`).
 
 ## Explicit re-export
 
@@ -94,6 +93,7 @@ Pre-commit hooks сделают часть этого автоматически
             self._config = config or BetaConfig()
 
         def make_compiler(self) -> ICompiler:
+            # noinspection PyProtectedMember
             from nu.beta._internal.compiler import Compiler
             return Compiler(max_instructions=self._config.max_instructions)
 
@@ -109,19 +109,95 @@ Pre-commit hooks сделают часть этого автоматически
         )
 
 **Правило:** `psi.bootstrap` **никогда** не импортирует из `_internal/`
-напрямую. Только через `public/resolver.py`. Межмодульные вызовы
-передают partial-параметры — модуль сам нормализует.
+напрямую. Только через `public/resolver.py`.
+
+## Выбор паттерна взаимодействия
+
+От простого к сложному:
+
+1. **Direct call через contract.** Если A вызывает B и знает его —
+   вызывайте напрямую. Быстрее, type-safe, traceable.
+
+2. **Workflow (`IProcessor` + `IWorkflow`).** Если есть
+   последовательность шагов с трансформацией данных. Один обработчик
+   на шаг, порядок известен.
+
+3. **Event bus (`IEvent` + `IEventBus`).** Только если:
+   - у события несколько обработчиков, **И**
+   - обработчики могут меняться в рантайме.
+
+**Правило:** «Если можете вызвать функцию напрямую — вызывайте.
+Event bus — только когда без него нельзя».
+
+## Async в интерфейсах
+
+Все интерфейсы — `async def`, даже если реализация синхронная:
+
+    class MyProcessor(IProcessor):
+        async def process(self, data: Any) -> Any:
+            return data + 1  # sync внутри, async снаружи
+
+**Точка входа** — `main.py`:
+
+    def main() -> None:
+        app = build_application()
+        asyncio.run(app.run())
+
+`asyncio.run` — на границе. Внутри — async, но синхронная реализация
+просто не содержит `await`.
+
+## Логирование
+
+**Каждый модуль** использует `get_logger(__name__)`:
+
+    from nu.psi.contracts.sigma import get_logger
+    logger = get_logger(__name__)
+
+    logger.info("Compiling program")
+    logger.warning("Step limit reached", extra={"case_id": case.id})
+
+**Правила:**
+
+- **Не `print`.** Только `logger`.
+- **`get_logger(__name__)`** на уровне модуля — безопасно, даже если
+  настройка ещё не выполнена (дефолтное поведение `logging`).
+- **Context** (`request_id`, `user_id`) — устанавливается
+  middleware или bootstrap. Filter добавит автоматически.
+- **Формат:** `text` для разработки, `json` для production.
+
+**Настройка** — в `psi/bootstrap` **первой**, до всех модулей:
+
+    def build_application() -> Application:
+        context = Context()
+
+        sigma_resolver = SigmaResolver()
+        sigma_resolver.setup_logging(LoggingConfig(level="INFO", format="text"))
+        context.register("sigma_resolver", sigma_resolver)
+
+        # ... остальные модули
+        return Application(context)
+
+**Context в async-коде:**
+
+    from nu.psi.contracts.sigma import set_request_id, set_user_id, clear_context
+
+    # в middleware или bootstrap
+    set_user_id(update.from_user.id)
+    set_request_id(str(uuid.uuid4()))
+
+    try:
+        await handle(update)
+    finally:
+        clear_context()
 
 ## Zeta — правила использования
 
-Zeta — модуль для экспериментов и легаси. Не путать с обычными модулями.
+Zeta — модуль для экспериментов и легаси.
 
 ### `zeta/public/` — легаси
 
-- **Можно** ссылаться из других модулей через `psi.contracts.zeta`
-  для отладки (сравнить новый алгоритм со старым).
-- **Нестабильный API.** Может измениться или исчезнуть без
-  предупреждения.
+- **Можно** ссылаться через `psi.contracts.zeta` для отладки.
+- **Нестабильный API.** Может измениться или исчезнуть.
 - **Временное пристанище.** При рефакторинге — переносите в `beta`,
   `delta` или `epsilon`, либо удаляйте.
 
@@ -134,36 +210,45 @@ Zeta — модуль для экспериментов и легаси. Не п
 ### Правило
 
 `psi/contracts/zeta.py` реэкспортирует **только** из `zeta.public`.
-Никогда из `_internal`. Это проверяется на code review.
+Никогда из `_internal`. Проверяется на code review.
 
 ## Тестирование frozen dataclass
-
-Если нужно проверить, что frozen dataclass бросает `FrozenInstanceError`:
 
 **Правильно:**
 
     def test_frozen():
         a = Action()
         with pytest.raises(FrozenInstanceError):
-            a.write = Symbol("1")  # noinspection PyDataclass
+            setattr(a, "write", Symbol("1"))  # noqa: B010
 
 **Неправильно:**
 
     def test_frozen():
         a = Action()
         with pytest.raises(FrozenInstanceError):
-            setattr(a, "write", Symbol("1"))  # ruff B010 — избыточно
+            a.write = Symbol("1")  # PyCharm ругается, ruff B010
 
-`setattr` эквивалентно прямому присваиванию, но ruff справедливо
-требует прямое присваивание. `# noinspection PyDataclass` нужен, чтобы
-PyCharm не ругался на присваивание в frozen dataclass.
+`setattr` + `# noqa: B010` — единственный способ, который не ломает
+ни PyCharm, ни ruff, ни mypy.
+
+## Тестирование async
+
+В проекте `pytest-asyncio` с `asyncio_mode = "auto"`. Тесты на async
+пишутся без декораторов:
+
+    async def test_workflow():
+        workflow = BetaResolver().make_workflow(initial_data=5)
+        await workflow.run([AddOne()])
+        assert workflow.get_result() == 6
+
+**Не нужно:** `@pytest.mark.asyncio`, `asyncio.run(...)`.
 
 ## Окружение
 
 ### Рекомендуется uv
 
 ```bash
-make install       # uv venv + uv pip install
+make install       # uv sync --extra dev
 ```
 
 `uv` в 10-100 раз быстрее `pip`. Для новых проектов — настоятельно
@@ -172,7 +257,7 @@ make install       # uv venv + uv pip install
 ### Fallback: venv + pip
 
 ```bash
-make install-pip   # python -m venv + pip install
+make install-pip   # python -m venv + pip install -e ".[dev]"
 ```
 
 Если `uv` не установлен — этот вариант работает так же.

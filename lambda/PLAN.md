@@ -27,3 +27,20 @@
 5. После релиза — работа через `iota/` от `nu`.
 
 См. `VERSIONING.md` — раздел «omicron — первый шаг».
+
+## Что в шаблоне BaseLar v0.2.0
+
+Базовая инфраструктура, готовая к использованию:
+
+- Модульная архитектура: `public/` + `_internal/`, explicit re-export.
+- `psi/contracts/` — единая точка доступа к публичному API.
+- Resolver pattern: `public/resolver.py` — единственная точка доступа
+  к `_internal/` из `psi.bootstrap`.
+- Async интерфейсы: `IApplication`, `IProcessor`, `IWorkflow`, `IEventBus`,
+  `IEvent`. Синхронная реализация — просто без `await`.
+- Логирование: `sigma` с `get_logger(__name__)`, ContextVar для
+  `request_id` / `user_id`, форматы text/json.
+- Тесты: `pytest` + `pytest-asyncio` (`asyncio_mode = auto`).
+- CI: GitHub Actions через `uv`.
+- `import-linter`: 4 контракта (psi-bootstrap, independence,
+  psi-_internal via resolver, zeta-_internal never).
