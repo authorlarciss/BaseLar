@@ -1,12 +1,10 @@
-.PHONY: help install install-pip lock lint lint-imports format test run clean
+.PHONY: help install install-pip lock lint lint-imports format format-check check ci test run clean
 
 PYTHON := python3
 VENV := .venv
 PRECOMMIT := $(VENV)/bin/pre-commit
 PYTEST := $(VENV)/bin/pytest
 RUFF := $(VENV)/bin/ruff
-BLACK := $(VENV)/bin/black
-ISORT := $(VENV)/bin/isort
 LINT_IMPORTS := $(VENV)/bin/lint-imports
 
 help:
@@ -14,9 +12,12 @@ help:
 	@echo "  make install       — установить зависимости через uv sync (рекомендуется)"
 	@echo "  make install-pip   — установить зависимости через venv+pip (fallback)"
 	@echo "  make lock          — обновить uv.lock после изменения зависимостей"
-	@echo "  make lint          — запустить ruff"
-	@echo "  make lint-imports  — запустить import-linter"
-	@echo "  make format        — black + isort"
+	@echo "  make lint          — ruff check"
+	@echo "  make lint-imports  — import-linter"
+	@echo "  make format        — ruff format + ruff check --fix"
+	@echo "  make format-check  — ruff format --check (без изменений)"
+	@echo "  make check         — format-check + lint + lint-imports + test"
+	@echo "  make ci            — алиас make check"
 	@echo "  make test          — pytest"
 	@echo "  make run           — запуск nu.main"
 	@echo "  make clean         — удалить кэши и venv"
@@ -43,8 +44,15 @@ lint-imports:
 	$(LINT_IMPORTS)
 
 format:
-	$(BLACK) nu tau
-	$(ISORT) nu tau
+	$(RUFF) format nu tau
+	$(RUFF) check --fix nu tau
+
+format-check:
+	$(RUFF) format --check nu tau
+
+check: format-check lint lint-imports test
+
+ci: check
 
 test:
 	$(PYTEST)
@@ -58,3 +66,4 @@ clean:
 	find . -type d -name ".ruff_cache" -exec rm -rf {} + 2>/dev/null || true
 	rm -rf $(VENV)
 	rm -rf .import_linter_cache
+	rm -rf .coverage htmlcov .mypy_cache

@@ -37,17 +37,13 @@ jobs:
         run: uv python install 3.13
 
       - name: Install dependencies
-        run: |
-          uv sync --extra dev
+        run: uv sync --extra dev
 
-      - name: Lint (ruff)
+      - name: Lint (ruff check)
         run: .venv/bin/ruff check nu tau
 
-      - name: Check formatting (black)
-        run: .venv/bin/black --check nu tau
-
-      - name: Check imports (isort)
-        run: .venv/bin/isort --check-only nu tau
+      - name: Check formatting (ruff format)
+        run: .venv/bin/ruff format --check nu tau
 
       - name: Check import rules (import-linter)
         run: .venv/bin/lint-imports
