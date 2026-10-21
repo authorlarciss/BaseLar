@@ -12,7 +12,11 @@ BaseLar — пустой модульный каркас:
 - базовый CI;
 - документация по архитектуре и версионированию в `lambda/`.
 
-BaseLar **не содержит бизнес-логики** — только структуру, контракты и конфиги.
+BaseLar **не содержит бизнес-логики** — только структуру, контракты и
+конфиги. Исключение — примеры инфраструктурных паттернов:
+`PipelineWorkflow` в `beta/_internal/`, `BetaResolver`, `SigmaResolver`,
+`LoggingSetup`. Их назначение — показать паттерн, а не реализовать
+конкретную логику; в проекте они заменяются.
 
 ## Требования
 
@@ -52,11 +56,11 @@ make run
    git checkout -b omicron
    git push -u origin omicron
    ```
-5. Обновить идентичность:
-   - `nu/mu/version.py`: `__version__ = "0.0.0"`
-   - `pyproject.toml`: `name`, `description`
-   - `README.md`
-   - `lambda/PLAN.md`
+ 5. Обновить идентичность:
+    - `nu/mu/public/__init__.py`: `__version__ = "0.0.0"`
+    - `pyproject.toml`: `name`, `description`
+    - `README.md`
+    - `lambda/PLAN.md`
 6. Первая ADR: `lambda/adr/0001-...md`
 7. Первый коммит в `omicron`:
    ```bash
@@ -73,6 +77,8 @@ make run
   - `gamma/` — представление (UI, CLI).
   - `delta/` — адаптеры.
   - `epsilon/` — независимые сервисы.
+  - `zeta/` — эксперименты и легаси.
+  - `iota/` — утилиты.
   - `sigma/` — логирование.
   - `mu/` — метаданные (версия).
   - `psi/` — композиционный корень (contracts, bootstrap, Application).

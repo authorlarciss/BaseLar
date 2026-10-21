@@ -22,9 +22,13 @@ make format
 make lint
 make lint-imports
 make test
+make check
 ```
 
-Pre-commit hooks сделают часть этого автоматически.
+`make check` прогоняет `ruff format --check`, `ruff check`,
+`lint-imports` и `pytest`. `make format` перед этим — автофикс
+(`ruff format` + `ruff check --fix`). Pre-commit hooks сделают часть
+автоматически.
 
 ## Работа с контрактами
 
@@ -80,6 +84,12 @@ Pre-commit hooks сделают часть этого автоматически
 `from X import Y as Y` — единственный паттерн, который работает
 с ruff, mypy, pyright и не ломает вызовы.
 
+`per-file-ignores` для `F401` в `__init__.py` **удалён**. Это
+осознанно: explicit re-export (`from X import Y as Y`) проходит
+без него, а если где-то забыт `as` — CI это поймает. Для
+агрегата в `psi/contracts/__init__.py` — используйте
+`from . import alpha as alpha`.
+
 ## Resolver pattern
 
 Каждый модуль может предоставить **публичный резолвер** — фабрику
@@ -96,6 +106,11 @@ Pre-commit hooks сделают часть этого автоматически
             # noinspection PyProtectedMember
             from nu.beta._internal.compiler import Compiler
             return Compiler(max_instructions=self._config.max_instructions)
+
+        def make_workflow(self, initial_data: Any = None) -> IWorkflow:
+            # noinspection PyProtectedMember
+            from nu.beta._internal.workflow import PipelineWorkflow
+            return PipelineWorkflow(initial_data=initial_data)
 
 **Normalizer (приватный, в `_internal/normalizers.py`):**
 
@@ -266,6 +281,9 @@ make install-pip   # python -m venv + pip install -e ".[dev]"
 
 Открыть корень проекта как папку, указать `.venv/bin/python` как
 интерпретатор.
+
+### Локальный CI
+`make ci` — то же, что `make check`. Запускайте перед PR.
 
 ## Python 3.13
 

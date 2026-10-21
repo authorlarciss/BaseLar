@@ -8,7 +8,7 @@
 
 | Модуль | Роль |
 |--------|------|
-| `alpha` | Фундаментальные типы и интерфейсы (алфавит проекта) |
+| `alpha` | Фундаментальные типы (алфавит проекта) |
 | `beta` | Бизнес-логика: процессоры, workflow, event bus |
 | `gamma` | Внешнее представление: UI, CLI, API |
 | `delta` | Адаптеры: реализации интерфейсов Beta |
@@ -113,22 +113,28 @@ explicit re-export публичных имён:
 
 **Использование контрактов — только для типов и вызовов:**
 
-    from nu.psi.contracts.alpha import Point, Transform
+    from nu.psi.contracts.alpha import IEvent
+    from nu.psi.contracts.beta import ICompiler
 
-    def render(p: Point, t: Transform) -> None:
+    def render(e: IEvent, c: ICompiler) -> None:
         ...
 
 **Инициализация через контракты запрещена.** Контракт описывает
 типы и публичные функции, не создаёт объекты. Инициализация — только
 через `psi.bootstrap` (см. Resolver pattern).
 
-**Правила импорта:**
+Проверяется `import-linter` (см. `[tool.importlinter]` в `pyproject.toml`).
 
-- Внутри модуля: `_internal/` → `public/` и `_internal/` напрямую.
-- `public/` → `_internal/` — запрещено (кроме `public/resolver.py`).
-- Из другого модуля: только `nu.psi.contracts.<module>`.
-- `psi.bootstrap`, `psi.application`, `psi.context` — только для `psi`
-  и `main.py`.
+Шесть контрактов:
+
+1. Только `psi` — к `psi.bootstrap/application/context`.
+2. Модули независимы друг от друга; связи — через `psi.contracts`.
+3. `psi` и `main` не импортируют `_internal` напрямую (кроме resolver).
+4. `zeta._internal` не импортируется никем.
+5. `public` не импортирует `_internal` (кроме `public/resolver.py`).
+6. `main.py` импортирует только из `nu.psi`.
+
+`unmatched_ignore_imports_alerting = "error"` — мёртвое правило валит CI.
 
 Проверяется `import-linter` (см. `[tool.importlinter]` в `pyproject.toml`).
 
