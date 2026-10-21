@@ -21,6 +21,7 @@ dev = [
     "ruff>=0.4",
     "pytest>=8.0",
     "pytest-cov>=5.0",
+    "pytest-asyncio>=0.24",
     "import-linter>=2.0",
 ]
 
@@ -65,12 +66,15 @@ minversion = "8.0"
 addopts = "-ra -q --strict-markers"
 testpaths = ["tau"]
 pythonpath = ["."]
+asyncio_mode = "auto"
 
-# ---------- import-linter ----------
 [tool.importlinter]
 root_package = "nu"
 include_external_packages = false
 
+# ============================================================
+# Правило 1. Только psi — к psi.bootstrap/application/context.
+# ============================================================
 [[tool.importlinter.contracts]]
 name = "Only psi may import psi.bootstrap, psi.application, psi.context"
 type = "forbidden"
@@ -91,6 +95,10 @@ forbidden_modules = [
     "nu.psi.context",
 ]
 
+# ============================================================
+# Правило 2. Модули независимы друг от друга.
+# Все связи — через nu.psi.contracts.
+# ============================================================
 [[tool.importlinter.contracts]]
 name = "Modules are independent"
 type = "independence"
@@ -108,8 +116,8 @@ modules = [
 ignore_imports = [
     "nu.psi.contracts.** -> nu.alpha.**",
     "nu.psi.contracts.** -> nu.beta.**",
-    "nu.psi.contracts.** -> nu.delta.**",
     "nu.psi.contracts.** -> nu.gamma.**",
+    "nu.psi.contracts.** -> nu.delta.**",
     "nu.psi.contracts.** -> nu.epsilon.**",
     "nu.psi.contracts.** -> nu.zeta.**",
     "nu.psi.contracts.** -> nu.iota.**",
@@ -118,8 +126,14 @@ ignore_imports = [
 ]
 unmatched_ignore_imports_alerting = "none"
 
+# ============================================================
+# Правило 3. Psi не импортирует _internal модулей напрямую.
+# Исключение: через public/resolver.py — единая разрешённая
+# точка доступа (ADR-0002, resolver pattern).
+# Zeta НЕ входит в исключение — её _internal закрыт навсегда.
+# ============================================================
 [[tool.importlinter.contracts]]
-name = "Psi does not import _internal of any module"
+name = "Psi does not import _internal except via resolver"
 type = "forbidden"
 source_modules = ["nu.psi"]
 forbidden_modules = [
@@ -133,3 +147,37 @@ forbidden_modules = [
     "nu.sigma._internal",
     "nu.mu._internal",
 ]
+ignore_imports = [
+    # Resolver chain: psi -> nu.X.public.resolver -> nu.X._internal.*
+    # Разрешено для всех стандартных модулей. Zeta исключена
+    # (её _internal не импортируется никем — см. правило 4).
+    "nu.alpha.public.resolver -> nu.alpha._internal.*",
+    "nu.beta.public.resolver -> nu.beta._internal.*",
+    "nu.gamma.public.resolver -> nu.gamma._internal.*",
+    "nu.delta.public.resolver -> nu.delta._internal.*",
+    "nu.epsilon.public.resolver -> nu.epsilon._internal.*",
+    "nu.iota.public.resolver -> nu.iota._internal.*",
+    "nu.sigma.public.resolver -> nu.sigma._internal.*",
+    "nu.mu.public.resolver -> nu.mu._internal.*",
+]
+unmatched_ignore_imports_alerting = "none"
+
+# ============================================================
+# Правило 4. Zeta._internal не импортируется никем.
+# Ни одним модулем, ни psi, ни через resolver.
+# ============================================================
+[[tool.importlinter.contracts]]
+name = "Zeta _internal is never imported"
+type = "forbidden"
+source_modules = [
+    "nu.alpha",
+    "nu.beta",
+    "nu.gamma",
+    "nu.delta",
+    "nu.epsilon",
+    "nu.iota",
+    "nu.sigma",
+    "nu.mu",
+    "nu.psi",
+]
+forbidden_modules = ["nu.zeta._internal"]
