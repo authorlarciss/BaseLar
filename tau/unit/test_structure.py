@@ -52,13 +52,17 @@ def test_standard_module_has_no_contract_py(module: str) -> None:
 @pytest.mark.parametrize("module", FLAT_MODULES)
 def test_flat_module_has_no_public(module: str) -> None:
     """Flat modules (psi) have no public/."""
-    assert not (NU_ROOT / module / "public").exists(), f"{module}/public/ should not exist"
+    assert not (
+        NU_ROOT / module / "public"
+    ).exists(), f"{module}/public/ should not exist"
 
 
 @pytest.mark.parametrize("module", FLAT_MODULES)
 def test_flat_module_has_no_internal(module: str) -> None:
     """Flat modules (psi) have no _internal/."""
-    assert not (NU_ROOT / module / "_internal").exists(), f"{module}/_internal/ should not exist"
+    assert not (
+        NU_ROOT / module / "_internal"
+    ).exists(), f"{module}/_internal/ should not exist"
 
 
 def test_mu_version_moved_to_public() -> None:
