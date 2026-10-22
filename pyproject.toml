@@ -50,7 +50,7 @@ indent-style = "space"
 # ---------- Pytest ----------
 [tool.pytest.ini_options]
 minversion = "8.0"
-addopts = "-ra -q --strict-markers"
+addopts = "-ra -q --strict-markers --cov=nu --cov-report=term-missing"
 testpaths = ["tau"]
 pythonpath = ["."]
 asyncio_mode = "auto"
