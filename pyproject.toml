@@ -55,6 +55,9 @@ testpaths = ["tau"]
 pythonpath = ["."]
 asyncio_mode = "auto"
 
+[tool.coverage.run]
+omit = ["nu/main.py"]
+
 [tool.importlinter]
 root_package = "nu"
 include_external_packages = false

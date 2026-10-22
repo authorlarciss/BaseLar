@@ -15,6 +15,20 @@ project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [0.3.3] - 2026-10-22
+
+### Fixed
+
+- Coverage: `JsonFormatter` exception branch (`nu/sigma/_internal/formatters.py:68`)
+  now covered by `tau/unit/test_sigma_formatters.py::test_json_formatter_includes_exception`.
+  BaseLar coverage: 97% → 100% for measured code.
+
+### Changed
+
+- `[tool.coverage.run] omit = ["nu/main.py"]` in `pyproject.toml` —
+  launcher excluded from coverage. `main.py` is a thin entry point,
+  not business logic; excluded explicitly rather than left at 0%.
+
 ## [0.3.2] - 2026-10-22
 
 ### Added

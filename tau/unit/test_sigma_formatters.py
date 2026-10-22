@@ -2,6 +2,7 @@
 
 import json
 import logging
+import sys
 
 # noinspection PyProtectedMember
 from nu.sigma._internal.formatters import JsonFormatter, TextFormatter
@@ -62,3 +63,30 @@ def test_json_formatter_with_context() -> None:
     payload = json.loads(output)
     assert payload["request_id"] == "abc"
     assert payload["user_id"] == 42
+
+
+def test_json_formatter_includes_exception() -> None:
+    """Exception info is serialized into the 'exception' field.
+
+    Covers the `if record.exc_info:` branch in JsonFormatter.format:
+    stdlib's formatException output is attached when a record carries
+    an active exception.
+    """
+    formatter = JsonFormatter()
+    try:
+        raise ValueError("boom")
+    except ValueError:
+        record = logging.LogRecord(
+            name="nu.test",
+            level=logging.ERROR,
+            pathname=__file__,
+            lineno=0,
+            msg="failed",
+            args=(),
+            exc_info=sys.exc_info(),
+        )
+
+    payload = json.loads(formatter.format(record))
+    assert "exception" in payload
+    assert "ValueError" in payload["exception"]
+    assert "boom" in payload["exception"]
