@@ -13,9 +13,9 @@ class ContextFilter(logging.Filter):
         user_id = user_id_var.get()
 
         if request_id is not None:
-            record.request_id = request_id  # type: ignore[attr-defined]
+            record.request_id = request_id
         if user_id is not None:
-            record.user_id = user_id  # type: ignore[attr-defined]
+            record.user_id = user_id
 
         return True
 
