@@ -15,6 +15,38 @@ project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-10-22
+
+### Added
+
+- `mypy>=1.10` in `dev` dependencies, `[tool.mypy]` with
+  `strict = true`, `warn_return_any`, `warn_unused_ignores`,
+  `show_error_codes`, `show_error_context`, `pretty`.
+- `[[tool.mypy.overrides]]` for untyped libraries: `transformers`,
+  `torch`, `datasets`, `huggingface_hub`, `safetensors` —
+  `ignore_missing_imports = true`, `follow_imports = "skip"`.
+- `make typecheck` target (`mypy nu`); `make check` includes
+  `typecheck` between `lint-imports` and `test`.
+- CI step `mypy nu` after `import-linter`, before `pytest`.
+- pre-commit hook `mirrors-mypy` v2.4.0 with
+  `--config-file=pyproject.toml`.
+- ADR-0005: mypy strict mode.
+- CONTRIBUTING section "Mypy": strict mode, overrides for untyped
+  libs, pydantic plugin for downstream, `ExtendedLogRecord` note
+  for sigma context fields.
+
+### Fixed
+
+- `nu/sigma/_internal/filters.py`: removed unused
+  `# type: ignore[attr-defined]` on `record.request_id` and
+  `record.user_id` — typeshed now accepts arbitrary `LogRecord`
+  attribute assignment. `warn_unused_ignores=true` caught them on
+  first run.
+
+### Changed
+
+- `uv.lock`: regenerated with `mypy`.
+
 ## [0.3.3] - 2026-10-22
 
 ### Fixed
