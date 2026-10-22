@@ -1,0 +1,98 @@
+# Changelog
+
+All notable changes to BaseLar are documented in this file.
+
+Format based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/),
+project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
+
+> **On cloning from BaseLar template:** replace this file with a fresh
+> changelog for your project. Keep the format (Keep a Changelog 1.1.0),
+> start from `## [0.1.0]` — your first release. BaseLar's own history
+> below is for reference; delete it.
+>
+> For releases before v0.3.0 — see git tags `v0.1.0`, `v0.2.0` and
+> `git log <tag>`.
+
+## [Unreleased]
+
+## [0.3.2] - 2026-10-22
+
+### Added
+
+- `CHANGELOG.md` at repository root (Keep a Changelog 1.1.0 format).
+- `pytest-cov` enabled in default `addopts`:
+  `--cov=nu --cov-report=term-missing`. Coverage printed on every
+  `pytest` run. No `--cov-fail-under` — downstream projects set their
+  own threshold.
+
+### Changed
+
+- `lambda/VERSIONING.md`: rule 10 — every release updates `CHANGELOG.md`
+  in the same commit as the version bump.
+- `lambda/CONTRIBUTING.md`: section «Changelog» — when and how to update.
+- `lambda/PLAN.md`: step «reset `CHANGELOG.md` on clone» in the
+  quick-start.
+- `README.md`: `CHANGELOG.md` in the documentation list, note about
+  resetting it for a new project.
+
+## [0.3.1] - 2026-10-21
+
+### Fixed
+
+- `tau/unit/test_structure.py` reformatted with `ruff format` —
+  v0.3.0 shipped it black-formatted, which broke CI on
+  `ruff format --check`. Black and ruff format wrap `assert`
+  statements differently: black breaks the condition, ruff wraps
+  the message.
+
+### Changed
+
+- `.pre-commit-config.yaml`: `black` + `isort` hooks replaced with
+  `ruff` (`--fix`) + `ruff-format` from `astral-sh/ruff-pre-commit`.
+  Hooks synced with `ruff` version in `.venv` to avoid oscillation.
+
+## [0.3.0] - 2026-10-21
+
+### Added
+
+- ADR-0003: ruff format replaces black + isort.
+- ADR-0004: import-linter completeness.
+- import-linter rules 5 (`public → _internal`, except resolver) and
+  6 (`main.py → psi only`, `allow_indirect_imports = true`).
+- Makefile targets: `format-check`, `check`, `ci`.
+- `[tool.ruff.format]` section in `pyproject.toml`.
+- `tau/unit/test_structure.py` — structural tests for the template.
+
+### Changed
+
+- `pyproject.toml`: `ruff format` replaces `black` + `isort`;
+  `ruff>=0.6`; `unmatched_ignore_imports_alerting = "error"` in all
+  contracts; `nu.main` added to rules 3 and 4; resolver chains
+  cleaned to `beta` + `sigma` only.
+- `lambda/VERSIONING.md`: majors go `nu → alpha → beta → gamma →
+  omega`, minors via `epsilon`. `beta` mandatory for majors.
+- `lambda/ARCHITECTURE.md`: 6 contracts listed, `alpha` is types-only,
+  contract examples updated (`IEvent`/`ICompiler` instead of
+  `Point`/`Transform`).
+- `lambda/CONTRIBUTING.md`: `make check` in pre-commit, `make ci`,
+  both factory methods of `BetaResolver` shown, note about removed
+  `per-file-ignores` for `F401`.
+- `README.md`: correct version path (`nu/mu/public/__init__.py`),
+  `zeta` and `iota` added to module list, examples vs business logic
+  clarified.
+- `Makefile`: `clean` also removes `.coverage`, `htmlcov`,
+  `.mypy_cache`.
+- `ci.yml`: `black --check` and `isort --check-only` replaced with
+  `ruff format --check`.
+
+### Removed
+
+- `black`, `isort` from `[project.optional-dependencies].dev`.
+- `[tool.black]`, `[tool.isort]` from `pyproject.toml`.
+- `per-file-ignores` for `F401` — explicit re-export
+  (`from X import Y as Y`) passes without it.
+- `black` and `isort` hooks from `.pre-commit-config.yaml`.
+
+## [0.2.0] and earlier
+
+See git tags `v0.2.0`, `v0.1.0` and `git log <tag>` for details.

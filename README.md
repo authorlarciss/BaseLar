@@ -60,6 +60,7 @@ make run
     - `nu/mu/public/__init__.py`: `__version__ = "0.0.0"`
     - `pyproject.toml`: `name`, `description`
     - `README.md`
+    - `CHANGELOG.md`
     - `lambda/PLAN.md`
 6. Первая ADR: `lambda/adr/0001-...md`
 7. Первый коммит в `omicron`:
@@ -109,6 +110,9 @@ make run
 - `lambda/PLAN.md` — план проекта (заполняется в конкретном проекте)
 - `lambda/CONTRIBUTING.md` — правила разработки
 - `lambda/adr/` — Architecture Decision Records
+- `CHANGELOG.md` — история версий (Keep a Changelog 1.1.0). При
+  клонировании шаблона — заменить с чистого листа, первую запись
+  начать с `## [0.1.0]`.
 
 ## Окружение
 

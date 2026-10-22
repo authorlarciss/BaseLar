@@ -28,7 +28,7 @@
 
 См. `VERSIONING.md` — раздел «omicron — первый шаг».
 
-## Что в шаблоне BaseLar v0.2.0
+## Что в шаблоне BaseLar v0.3.2
 
 Базовая инфраструктура, готовая к использованию:
 
@@ -44,3 +44,5 @@
 - CI: GitHub Actions через `uv`.
 - `import-linter`: 4 контракта (psi-bootstrap, independence,
   psi-_internal via resolver, zeta-_internal never).
+- `CHANGELOG.md` в корне — Keep a Changelog 1.1.0, история BaseLar.
+  При клонировании — заменить с чистого листа.
