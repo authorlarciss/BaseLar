@@ -48,5 +48,8 @@ jobs:
       - name: Check import rules (import-linter)
         run: .venv/bin/lint-imports
 
+      - name: Type check (mypy)
+        run: .venv/bin/mypy nu
+
       - name: Run tests
         run: .venv/bin/pytest

@@ -1,4 +1,4 @@
-.PHONY: help install install-pip lock lint lint-imports format format-check check ci test run clean
+.PHONY: help install install-pip lock lint lint-imports typecheck format format-check check ci test run clean
 
 PYTHON := python3
 VENV := .venv
@@ -6,6 +6,7 @@ PRECOMMIT := $(VENV)/bin/pre-commit
 PYTEST := $(VENV)/bin/pytest
 RUFF := $(VENV)/bin/ruff
 LINT_IMPORTS := $(VENV)/bin/lint-imports
+MYPY := $(VENV)/bin/mypy
 
 help:
 	@echo "Доступные команды:"
@@ -14,6 +15,7 @@ help:
 	@echo "  make lock          — обновить uv.lock после изменения зависимостей"
 	@echo "  make lint          — ruff check"
 	@echo "  make lint-imports  — import-linter"
+	@echo "  make typecheck     — mypy (strict)"
 	@echo "  make format        — ruff format + ruff check --fix"
 	@echo "  make format-check  — ruff format --check (без изменений)"
 	@echo "  make check         — format-check + lint + lint-imports + test"
@@ -43,6 +45,9 @@ lint:
 lint-imports:
 	$(LINT_IMPORTS)
 
+typecheck:
+	$(MYPY) nu
+
 format:
 	$(RUFF) format nu tau
 	$(RUFF) check --fix nu tau
@@ -50,7 +55,7 @@ format:
 format-check:
 	$(RUFF) format --check nu tau
 
-check: format-check lint lint-imports test
+check: format-check lint lint-imports typecheck test
 
 ci: check
 
