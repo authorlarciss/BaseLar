@@ -327,3 +327,47 @@ make install-pip   # python -m venv + pip install -e ".[dev]"
 
 `requires-python = ">=3.13,<3.15"` — диапазон. Обновление до 3.14 —
 когда экосистема догонит.
+
+## Mypy
+
+`mypy` в strict-режиме. Конфигурация — `[tool.mypy]` в `pyproject.toml`.
+Проверка: `make typecheck` или `make check`.
+
+**Нетипизированные библиотеки** — точечно, через
+`[[tool.mypy.overrides]]`:
+
+    [[tool.mypy.overrides]]
+    module = ["transformers.*", "torch.*"]
+    ignore_missing_imports = true
+    follow_imports = "skip"
+
+**Pydantic (downstream-проекты):**
+
+    [tool.mypy]
+    plugins = ["pydantic.mypy"]
+
+    [tool.pydantic-mypy]
+    init_forbid_extra = true
+    init_typed = true
+    warn_required_dynamic_aliases = true
+
+**Pre-commit:** `mirrors-mypy` с версией, синхронизированной с
+`.venv/bin/mypy --version`. `additional_dependencies` пустой —
+полная проверка в `make check` и CI.
+
+**Правило:** `# type: ignore` — только с кодом ошибки
+(`# type: ignore[import-untyped]`), не голый. `warn_unused_ignores = true`
+ловит устаревшие ignore.
+
+**Расширение `LogRecord`.** `sigma` присваивает `record.request_id` и
+`record.user_id` — typeshed принимает это, но типизирует как `Any`
+при чтении. Если в downstream-проекте эти поля читаются в типизированном
+коде — определить Protocol:
+
+    from typing import Protocol
+
+    class ExtendedLogRecord(Protocol):
+        request_id: str | None
+        user_id: int | str | None
+
+И приводить `record` к нему на границе чтения.
