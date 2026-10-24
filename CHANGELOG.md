@@ -15,6 +15,28 @@ project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-10-22
+
+### Fixed
+
+- `tau/` now type-checked. `mypy` in `Makefile` (`typecheck`) and
+  `ci.yml` extended from `nu` to `nu tau` — tests were not checked
+  in v0.4.0, only in pre-commit.
+- Removed unused `# type: ignore[attr-defined]` on `record.request_id`
+  / `record.user_id` in `tau/unit/test_sigma_*.py` — same dead ignores
+  as in `nu/sigma/_internal/filters.py` (fixed in v0.4.0), caught by
+  `warn_unused_ignores` once `tau` is checked.
+
+### Changed
+
+- `.pre-commit-config.yaml`: mypy hook as `repo: local` +
+  `language: system` (`.venv/bin/mypy`), `args: [nu, tau, ...]`.
+  Replaces `mirrors-mypy` — isolated env cannot resolve project
+  dependencies; `language: system` shares `.venv` with `make
+  typecheck` and CI. Required for downstream projects with runtime
+  deps (`fastapi`, `pydantic`, `transformers`).
+- ADR-0005: note on `tau.*` overrides for test fixtures.
+
 ## [0.4.0] - 2026-10-22
 
 ### Added
