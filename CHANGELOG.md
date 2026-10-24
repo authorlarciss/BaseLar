@@ -15,6 +15,31 @@ project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-10-24
+
+### Added
+
+- ADR-0006: beta-layer is an example, not a dogma. Scaffold
+  (`IProcessor`, `IWorkflow`, `PipelineWorkflow`, `IEventBus`,
+  `IEvent`) is optional; removing it via ADR is normal for
+  non-pipeline domains (TirLar ADR-0007 as precedent).
+- `CONTRIBUTING.md`: section "Beta-layer: scaffold and deviations" —
+  rules for removing/replacing scaffold while keeping ADR-0002
+  boundaries.
+- `CONTRIBUTING.md`: section "Lazy import in resolver: test every
+  factory" — each resolver factory gets its own test, forces
+  `_internal/` import, checks `isinstance(..., IInterface)`.
+- `--cov-branch` in `[tool.pytest.ini_options] addopts`. Line
+  coverage 100% with uncovered branches is a false signal;
+  branch coverage is the honest number. No `--cov-fail-under` —
+  downstream projects set their own threshold.
+
+### Changed
+
+- Coverage report now shows branch coverage. BaseLar may drop
+  below 100% on defensive raises; each case is either covered
+  by a test or marked `# pragma: no branch` with justification.
+
 ## [0.4.2] - 2026-10-24
 
 ### Added
