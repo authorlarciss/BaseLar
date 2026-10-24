@@ -49,7 +49,7 @@ jobs:
         run: .venv/bin/lint-imports
 
       - name: Type check (mypy)
-        run: .venv/bin/mypy nu
+        run: .venv/bin/mypy nu tau
 
       - name: Run tests
         run: .venv/bin/pytest

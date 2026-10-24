@@ -15,7 +15,7 @@ help:
 	@echo "  make lock          — обновить uv.lock после изменения зависимостей"
 	@echo "  make lint          — ruff check"
 	@echo "  make lint-imports  — import-linter"
-	@echo "  make typecheck     — mypy (strict)"
+	@echo "  make typecheck     — mypy (strict, nu + tau)"
 	@echo "  make format        — ruff format + ruff check --fix"
 	@echo "  make format-check  — ruff format --check (без изменений)"
 	@echo "  make check         — format-check + lint + lint-imports + test"
@@ -46,7 +46,7 @@ lint-imports:
 	$(LINT_IMPORTS)
 
 typecheck:
-	$(MYPY) nu
+	$(MYPY) nu tau
 
 format:
 	$(RUFF) format nu tau
