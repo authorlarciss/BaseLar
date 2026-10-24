@@ -15,6 +15,25 @@ project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-10-24
+
+### Added
+
+- `pytest` marker `template` — for tests specific to BaseLar's
+  `build_application()`. Registered in `[tool.pytest.ini_options]`
+  markers.
+
+### Changed
+
+- Template bootstrap tests moved to `tau/unit/test_bootstrap_template.py`
+  with explicit docstring and `pytestmark = pytest.mark.template`.
+  Reason: when `build_application()` is rewritten for a domain, these
+  tests break (TirLar report, section 6.7). Marker allows skipping
+  with `pytest -m "not template"` during refactoring.
+- `lambda/CONTRIBUTING.md`: ADR numbering section — ADR numbers are
+  ecosystem-wide, not per-project. New projects continue from maximum
+  existing number + 1.
+
 ## [0.4.1] - 2026-10-22
 
 ### Fixed
