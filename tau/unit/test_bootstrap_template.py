@@ -1,8 +1,20 @@
-"""Тесты bootstrap."""
+"""Template tests for psi.bootstrap.
+
+SPECIFIC TO THE BASE TEMPLATE's build_application(). When
+build_application() is rewritten for your domain, either delete this
+file or update the tests to match your bootstrap.
+
+Marker: `template`. Skip with `pytest -m "not template"` while
+refactoring.
+"""
 
 import logging
 
+import pytest
+
 from nu.psi.bootstrap import build_application
+
+pytestmark = pytest.mark.template
 
 
 def test_bootstrap_configures_logging() -> None:
