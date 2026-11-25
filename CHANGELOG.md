@@ -15,6 +15,13 @@ project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [0.7.3] - 2025-11-25
+
+### Fixed
+
+- CI: артефакты релиза прикрепляются через `gh release create/upload`,
+  а не `softprops/action-gh-release` (тот ретраил HTTP 500 от GitHub API).
+
 ## [0.7.2] - 2025-11-25
 
 ### Fixed
