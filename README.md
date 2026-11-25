@@ -85,12 +85,14 @@ make run
   - `psi/` — композиционный корень (contracts, bootstrap, Application).
   - Каждый модуль: `public/` (API) + `_internal/` (реализация).
 - `tau/` — тесты: `tau/<module>/` по модулям, плюс общие каталоги
-  `contract/`, `e2e/`, `template/`, `tooling/`, `support/` (ADR-0008).
-- `scripts/` — инструменты разработки, в дистрибутив не входят:
+  `contract/`, `e2e/`, `template/`, `eta/`, `support/` (ADR-0008).
+- `eta/` — инструменты разработки, в дистрибутив не входят:
   `sync_contracts.py` (генерация белых списков import-linter, ADR-0007),
   `strip_template.py` (снос template-обвязки при форке).
 - `lambda/` — документация (ADR, архитектура, версионирование).
-- `omega/` — сборка и релиз.
+- `omega/` — сборка и релиз: `docker/`, операционные скрипты
+  (`omega/scripts/` — запуск, миграции, деплой). Не путать с `eta/`:
+  там инструменты разработки, здесь — артефакты выката.
 
 Полное описание — в `lambda/ARCHITECTURE.md`.
 
