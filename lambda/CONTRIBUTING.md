@@ -213,7 +213,7 @@ Resolver-методы импортируют `_internal/` **внутри** ме�
 3. Форсирует импорт `_internal/` (побочный эффект вызова).
 4. Покрывает строку lazy import.
 
-Пример (TirLar, `tau/unit/test_gamma_resolver.py`):
+Пример (TirLar, `tau/gamma/test_resolver.py`):
 
     def test_make_text_io_returns_itextio() -> None:
         resolver = GammaResolver()
