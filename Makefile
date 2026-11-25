@@ -1,4 +1,4 @@
-.PHONY: help install install-pip lock lint lint-imports typecheck format format-check check ci test run clean
+.PHONY: help install install-pip lock lint lint-imports contracts contracts-check typecheck format format-check check ci test run clean
 
 PYTHON := python3
 VENV := .venv
@@ -7,6 +7,7 @@ PYTEST := $(VENV)/bin/pytest
 RUFF := $(VENV)/bin/ruff
 LINT_IMPORTS := $(VENV)/bin/lint-imports
 MYPY := $(VENV)/bin/mypy
+PY := $(VENV)/bin/python
 
 help:
 	@echo "Доступные команды:"
@@ -15,10 +16,12 @@ help:
 	@echo "  make lock          — обновить uv.lock после изменения зависимостей"
 	@echo "  make lint          — ruff check"
 	@echo "  make lint-imports  — import-linter"
-	@echo "  make typecheck     — mypy (strict, nu + tau)"
+	@echo "  make contracts     — пересчитать белые списки import-linter из дерева nu/"
+	@echo "  make contracts-check — проверить, что белые списки не устарели"
+	@echo "  make typecheck     — mypy (strict, nu + tau + scripts)"
 	@echo "  make format        — ruff format + ruff check --fix"
 	@echo "  make format-check  — ruff format --check (без изменений)"
-	@echo "  make check         — format-check + lint + lint-imports + test"
+	@echo "  make check         — format-check + lint + lint-imports + contracts-check + typecheck + test"
 	@echo "  make ci            — алиас make check"
 	@echo "  make test          — pytest"
 	@echo "  make run           — запуск nu.main"
@@ -40,22 +43,28 @@ lock:
 	uv lock
 
 lint:
-	$(RUFF) check nu tau
+	$(RUFF) check nu tau scripts
 
 lint-imports:
 	$(LINT_IMPORTS)
 
+contracts:
+	$(PY) -m scripts.sync_contracts
+
+contracts-check:
+	$(PY) -m scripts.sync_contracts --check
+
 typecheck:
-	$(MYPY) nu tau
+	$(MYPY) nu tau scripts
 
 format:
-	$(RUFF) format nu tau
-	$(RUFF) check --fix nu tau
+	$(RUFF) format nu tau scripts
+	$(RUFF) check --fix nu tau scripts
 
 format-check:
-	$(RUFF) format --check nu tau
+	$(RUFF) format --check nu tau scripts
 
-check: format-check lint lint-imports typecheck test
+check: format-check lint lint-imports contracts-check typecheck test
 
 ci: check
 
