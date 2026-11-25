@@ -15,6 +15,14 @@ project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [0.7.2] - 2025-11-25
+
+### Fixed
+
+- CI: job `dist` получил `permissions: contents: write` — иначе
+  прикрепление артефактов `make dist` к релизу GitHub падает на
+  read-only токене.
+
 ## [0.7.1] - 2025-11-25
 
 ### Added
