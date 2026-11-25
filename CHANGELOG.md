@@ -15,6 +15,14 @@ project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [0.7.4] - 2025-11-25
+
+### Fixed
+
+- CI: прикрепление артефактов к GitHub Release — best effort
+  (`continue-on-error`); источник истины — workflow-artifacts
+  (`gh run download <run-id> -n dist`). Release notes — из `CHANGELOG.md`.
+
 ## [0.7.3] - 2025-11-25
 
 ### Fixed

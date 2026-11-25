@@ -74,7 +74,11 @@ jobs:
 
       # gh CLI вместо softprops/action-gh-release: экшен ретраил 500 от API
       # и падал без внятной причины. Шаг идемпотентен и логирует ассеты.
-      - name: Attach artifacts to release
+      # Best effort: GitHub Releases API может отдавать HTTP 500 даже на
+      # ручное создание релиза. Артефакты доступны как workflow-artifacts
+      # (`gh run download <run-id> -n dist`), шаг не валит CI.
+      - name: Attach artifacts to release (best effort)
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
