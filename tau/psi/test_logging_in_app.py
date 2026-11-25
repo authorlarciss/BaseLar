@@ -2,8 +2,12 @@
 
 import logging
 
+import pytest
+
 from nu.psi.bootstrap import build_application
 from nu.psi.contracts.sigma import clear_context, get_logger, set_request_id, set_user_id
+
+pytestmark = pytest.mark.integration
 
 
 async def test_logging_with_context_in_app() -> None:

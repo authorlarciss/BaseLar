@@ -2,8 +2,12 @@
 
 from typing import Any
 
+import pytest
+
 from nu.psi.bootstrap import build_application
 from nu.psi.contracts.beta import BetaResolver, IProcessor
+
+pytestmark = pytest.mark.integration
 
 
 class AddOne(IProcessor):

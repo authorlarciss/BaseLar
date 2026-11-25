@@ -48,3 +48,8 @@ logs/
 
 # import-linter
 .import_linter_cache/
+
+# Агентские каталоги и локальные заметки
+.dsh/
+.claude/
+.agents/

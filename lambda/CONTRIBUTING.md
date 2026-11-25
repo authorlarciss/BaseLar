@@ -99,6 +99,18 @@ make check
 Если правило нарушено — `import-linter` покажет, какой модуль и что
 импортирует. Это реальное нарушение архитектуры, а не ложная тревога.
 
+**Белые списки не правятся руками** (ADR-0007). В `pyproject.toml` есть
+генерируемые блоки `# >>> contracts:generated ruleN`: правило 2 (импорты
+`psi.contracts` в модули) и правило 5 (импорты резолверов в свой
+`_internal`). Добавил резолвер или новый реэкспорт в `psi/contracts` —
+запусти:
+
+    make contracts        # пересчитать блоки из дерева nu/
+    make contracts-check  # проверить, что не устарели (входит в make check)
+
+Правило 3 белого списка не имеет: у него `allow_indirect_imports`,
+поэтому цепочка `psi -> public/resolver.py -> _internal` легальна.
+
 **Когда добавляешь публичное имя в модуль:**
 
 1. Помести реализацию в `nu/<module>/_internal/`.
@@ -106,6 +118,7 @@ make check
 3. Реэкспортируй через `nu/<module>/public/__init__.py` (explicit re-export).
 4. Реэкспортируй через `nu/psi/contracts/<module>.py`.
 5. Используй из других модулей через `nu.psi.contracts.<module>`.
+6. После шага 4 — `make contracts` (белый список правила 2 обновится сам).
 
 **Исключение для `psi`:** композиционный корень может импортировать
 модули напрямую (для сборки в `bootstrap`), но не имеет права трогать
@@ -344,6 +357,33 @@ Zeta — модуль для экспериментов и легаси.
 
 `psi/contracts/zeta.py` реэкспортирует **только** из `zeta.public`.
 Никогда из `_internal`. Проверяется на code review.
+
+## Раскладка тестов
+
+Ось каталогов — модуль (ADR-0008), уровень теста — маркер:
+
+    tau/<module>/test_<что>.py
+
+Каталоги без модуля-владельца (легальные, фиксированы в
+`tau/template/test_layout.py`):
+
+- `tau/template/` — инварианты шаблона, сносятся через `make strip-template`;
+- `tau/tooling/` — тесты на `scripts/`;
+- `tau/contract/` — контрактные наборы, параметризуются по реализации;
+- `tau/e2e/` — сквозные сценарии;
+- `tau/support/` — фикстуры и билдеры, не тесты.
+
+Уровни: `unit` (по умолчанию), `integration` (файл выставляет
+`pytestmark = pytest.mark.integration`), `contract`, `e2e`, `template`.
+Авто-маркировка по каталогу — в `tau/conftest.py`.
+
+`tau/unit/` и `tau/integration/` запрещены: при двух осях один и тот же
+тест можно положить в два места, и никто не знает, где он должен быть.
+Проверяется машинно — `tau/template/test_layout.py`.
+
+Запуск по уровню: `make test-unit`, `make test-integration`,
+`make test-contract`, `make test-e2e`. По модулю:
+`make test-module M=beta` (с покрытием только этого модуля).
 
 ## Тестирование frozen dataclass
 

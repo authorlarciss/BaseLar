@@ -244,7 +244,6 @@ def test_main_reports_broken_markers(tmp_path: Path) -> None:
     assert main(["--root", str(tmp_path)]) == 2
 
 
-@pytest.mark.template
 def test_repository_pyproject_is_in_sync() -> None:
     """`pyproject.toml` не должен расходиться с деревом `nu/`."""
     text = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")

@@ -1,4 +1,4 @@
-.PHONY: help install install-pip lock lint lint-imports contracts contracts-check typecheck format format-check check ci test run clean
+.PHONY: help install install-pip lock lint lint-imports contracts contracts-check strip-template typecheck format format-check check ci test test-unit test-integration test-contract test-e2e test-module run clean
 
 PYTHON := python3
 VENV := .venv
@@ -24,6 +24,12 @@ help:
 	@echo "  make check         — format-check + lint + lint-imports + contracts-check + typecheck + test"
 	@echo "  make ci            — алиас make check"
 	@echo "  make test          — pytest"
+	@echo "  make test-unit     — только маркер unit"
+	@echo "  make test-integration — только маркер integration"
+	@echo "  make test-contract — только маркер contract"
+	@echo "  make test-e2e      — только маркер e2e"
+	@echo "  make test-module M=beta — тесты одного модуля с его покрытием"
+	@echo "  make strip-template — снести template-обвязку при форке"
 	@echo "  make run           — запуск nu.main"
 	@echo "  make clean         — удалить кэши и venv"
 
@@ -70,6 +76,24 @@ ci: check
 
 test:
 	$(PYTEST)
+
+test-unit:
+	$(PYTEST) -m unit
+
+test-integration:
+	$(PYTEST) -m integration
+
+test-contract:
+	$(PYTEST) -m contract
+
+test-e2e:
+	$(PYTEST) -m e2e
+
+test-module:
+	$(PYTEST) tau/$(M) --cov=nu.$(M)
+
+strip-template:
+	$(PY) -m scripts.strip_template
 
 run:
 	$(VENV)/bin/python -m nu.main
