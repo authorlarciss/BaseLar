@@ -15,6 +15,18 @@ project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [0.7.1] - 2025-11-25
+
+### Added
+
+- `VERSIONING.md`: раздел «Релиз и деплой» — `omega` содержит dev-имя
+  пакета, артефакты собираются `make dist`, установка из git не
+  поддерживается.
+- CI: job `dist` на пуш тега `v*` — `make dist` + прикрепление артефактов
+  к релизу GitHub; основной job гоняет `make check`.
+- `tau/eta/test_package_name.py` — страж деплой-модели: пакет в репозитории
+  называется `nu`, переименование только на сборке.
+
 ## [0.7.0] - 2025-11-25
 
 ### Added
