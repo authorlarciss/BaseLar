@@ -1,4 +1,4 @@
-.PHONY: help install install-pip lock lint lint-imports contracts contracts-check strip-template typecheck format format-check check ci test test-unit test-integration test-contract test-e2e test-module run clean
+.PHONY: help install install-pip lock lint lint-imports contracts contracts-check strip-template dist typecheck format format-check check ci test test-unit test-integration test-contract test-e2e test-module run clean
 
 PYTHON := python3
 VENV := .venv
@@ -30,6 +30,7 @@ help:
 	@echo "  make test-e2e      — только маркер e2e"
 	@echo "  make test-module M=beta — тесты одного модуля с его покрытием"
 	@echo "  make strip-template — снести template-обвязку при форке"
+	@echo "  make dist          — собрать дистрибутив с переименованным пакетом"
 	@echo "  make run           — запуск nu.main"
 	@echo "  make clean         — удалить кэши и venv"
 
@@ -94,6 +95,17 @@ test-module:
 
 strip-template:
 	$(PY) -m eta.strip_template
+
+# Пакет в разработке называется `nu`; на деплое он переименовывается
+# (nu -> DIST_PACKAGE) в копии дерева, чтобы артефакт был уникальным.
+DIST_PACKAGE ?= baselar_nu
+DIST_DIR ?= .deploy
+
+dist: contracts-check
+	rm -rf $(DIST_DIR) dist
+	$(PY) -m eta.rename_package --to $(DIST_PACKAGE) --from-dir $(DIST_DIR)
+	cd $(DIST_DIR) && uv build --out-dir ../dist
+	@ls -1 dist
 
 run:
 	$(VENV)/bin/python -m nu.main
