@@ -15,6 +15,35 @@ project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [0.6.0] - 2025-11-25
+
+### Added
+
+- `scripts/sync_contracts.py`: белые списки правил 2 и 5 import-linter
+  генерируются из дерева `nu/` (ADR-0007). Таргеты `make contracts` и
+  `make contracts-check` (последний входит в `make check`).
+- `scripts/strip_template.py` + `make strip-template`: снос
+  template-обвязки при форке.
+- Раскладка тестов по модулям с маркерами уровней (ADR-0008):
+  `tau/<module>/` плюс общие `contract/`, `e2e/`, `support/`, `template/`,
+  `tooling/`. Авто-маркировка уровней в `tau/conftest.py`,
+  `tau/template/test_layout.py` проверяет раскладку машинно.
+- Таргеты `make test-unit`, `test-integration`, `test-contract`,
+  `test-e2e`, `test-module M=<module>`.
+- `.dsh/`, `.claude/`, `.agents/` в `.gitignore` — агентские каталоги не
+  должны попадать в репо downstream-проектов.
+
+### Changed
+
+- Правило 3 import-linter переведено на `allow_indirect_imports`:
+  белый список больше не нужен, цепочка `psi -> public/resolver.py ->
+  _internal` легальна по построению.
+- `mypy`, `ruff format`, `ruff check` и покрытие распространены на
+  `scripts/`; pre-commit hook mypy проверяет `nu tau scripts`.
+- `tau/unit/` и `tau/integration/` заменены раскладкой по модулям;
+  содержимое разложено в `tau/alpha`, `tau/beta`, `tau/psi`, `tau/sigma`,
+  `tau/template`.
+
 ## [0.5.0] - 2026-10-24
 
 ### Added
