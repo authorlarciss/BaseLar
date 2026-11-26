@@ -56,7 +56,12 @@ make run
    git checkout -b omicron
    git push -u origin omicron
    ```
- 5. Обновить идентичность:
+ 5. Снять template-обвязку и примеры:
+    ```bash
+    make strip-template
+    make prune-examples     # удалит примеры паттернов; дальше — чек-лист в выводе
+    ```
+ 6. Обновить идентичность:
     - `nu/mu/public/__init__.py`: `__version__ = "0.0.0"`
     - `pyproject.toml`: `name`, `description`
     - `README.md`

@@ -15,6 +15,17 @@ project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [0.7.5] - 2026-11-26
+
+### Added
+
+- `eta/prune_examples.py` и цель `make prune-examples`: удаляют примеры
+  инфраструктурных паттернов (`IEvent`, pipeline/event bus,
+  `Application`/`IApplication`) вместе с их тестами и печатают чек-лист
+  того, что нужно поправить руками (`psi/bootstrap`, `psi/__init__`,
+  `main`, реэкспорты в `psi/contracts`).
+- README: шаг форка «strip-template → prune-examples».
+
 ## [0.7.4] - 2025-11-25
 
 ### Fixed

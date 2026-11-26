@@ -1,4 +1,4 @@
-.PHONY: help install install-pip lock lint lint-imports contracts contracts-check strip-template dist typecheck format format-check check ci test test-unit test-integration test-contract test-e2e test-module run clean
+.PHONY: help install install-pip lock lint lint-imports contracts contracts-check strip-template prune-examples dist typecheck format format-check check ci test test-unit test-integration test-contract test-e2e test-module run clean
 
 PYTHON := python3
 VENV := .venv
@@ -30,6 +30,7 @@ help:
 	@echo "  make test-e2e      — только маркер e2e"
 	@echo "  make test-module M=beta — тесты одного модуля с его покрытием"
 	@echo "  make strip-template — снести template-обвязку при форке"
+	@echo "  make prune-examples — убрать примеры паттернов (после strip-template)"
 	@echo "  make dist          — собрать дистрибутив с переименованным пакетом"
 	@echo "  make run           — запуск nu.main"
 	@echo "  make clean         — удалить кэши и venv"
@@ -95,6 +96,9 @@ test-module:
 
 strip-template:
 	$(PY) -m eta.strip_template
+
+prune-examples:
+	$(PY) -m eta.prune_examples
 
 # Пакет в разработке называется `nu`; на деплое он переименовывается
 # (nu -> DIST_PACKAGE) в копии дерева, чтобы артефакт был уникальным.
