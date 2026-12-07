@@ -54,7 +54,7 @@ def test_report_contains_checklist(tmp_path: Path, capsys: pytest.CaptureFixture
     root = project(tmp_path)
     assert main(["--root", str(root)]) == 0
     out = capsys.readouterr().out
-    assert "psi/bootstrap" in out
+    assert "README.md" in out, "чек-лист ручных правок должен печататься"
     assert "make contracts" in out
 
 

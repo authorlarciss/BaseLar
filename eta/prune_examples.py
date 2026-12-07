@@ -28,6 +28,8 @@ import sys
 from pathlib import Path
 from typing import Final
 
+from eta.fork_cleanup import clean_reexports as _clean_reexports
+
 #: Файлы-примеры и их тесты (относительно корня проекта).
 EXAMPLE_FILES: Final[tuple[str, ...]] = (
     "nu/alpha/public/events.py",
@@ -43,11 +45,8 @@ EXAMPLE_FILES: Final[tuple[str, ...]] = (
 )
 
 CHECKLIST: Final[tuple[str, ...]] = (
-    "nu/psi/bootstrap — заменить build_application на свою сборку",
-    "nu/psi/__init__ — оставить только то, что реально используется",
-    "nu/main.py — указать свою точку входа",
-    "nu/psi/contracts/* — убрать реэкспорты удалённых имён",
     "README.md — убрать упоминания примеров",
+    "pyproject.toml — описание, ссылки, лицензия форка",
 )
 
 
@@ -65,6 +64,8 @@ def prune(root: Path, *, dry_run: bool = False) -> tuple[list[str], list[str]]:
             continue
         path.unlink()
         removed.append(relative)
+    if removed and not dry_run:
+        _clean_reexports(root)
     return removed, missing
 
 
