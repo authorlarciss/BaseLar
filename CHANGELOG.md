@@ -38,6 +38,15 @@ project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.ht
   `rename_package` → `ruff format` → `sync_contracts`, проверка чистого
   дерева, `--dry-run`, `--check` и чек-лист ручных правок.
 
+### Fixed
+
+- **Форк проходит `make check`**: `prune_examples` чистит фасады,
+  `psi/bootstrap` и `main` (заготовка `build_context`), удаляет тесты
+  примеров по AST (комментарии ссылкой не считаются), а `fork.sh`
+  генерирует смоук-тест для пустых фасадов и контекста. Порог покрытия
+  93% держится: проверено на клоне — `fork: make check — зелёный`,
+  покрытие 93.95%.
+
 ### Changed
 
 - Требование к Python оставлено `>=3.13,<3.15`: 3.11 — уже слишком старая
