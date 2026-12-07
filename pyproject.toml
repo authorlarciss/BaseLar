@@ -12,6 +12,23 @@ authors = [
     { name = "authorlarciss", email = "author.larciss@gmail.com" }
 ]
 dependencies = []
+license = { text = "MIT" }
+# PEP 639 (`license = "MIT"`, `license-files`) — после перехода на
+# setuptools>=77; сейчас table-форма работает и на 68+.
+keywords = ["template", "architecture", "modular", "layout"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3.13",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/authorlarciss/BaseLar"
+Repository = "https://github.com/authorlarciss/BaseLar"
+Issues = "https://github.com/authorlarciss/BaseLar/issues"
 
 [project.optional-dependencies]
 dev = [
@@ -30,6 +47,10 @@ version = { attr = "nu.mu.public.__version__" }
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["nu*"]
+
+# `py.typed` едет в колесе: иначе mypy у потребителя не видит типы.
+[tool.setuptools.package-data]
+"*" = ["py.typed"]
 
 # ---------- Mypy ----------
 [tool.mypy]
@@ -76,7 +97,7 @@ indent-style = "space"
 # ---------- Pytest ----------
 [tool.pytest.ini_options]
 minversion = "8.0"
-addopts = "-ra -q --strict-markers --cov=nu --cov=eta --cov-branch --cov-report=term-missing"
+addopts = "-ra -q --strict-markers --cov=nu --cov=eta --cov-branch --cov-report=term-missing --cov-fail-under=93"
 testpaths = ["tau"]
 pythonpath = ["."]
 asyncio_mode = "auto"

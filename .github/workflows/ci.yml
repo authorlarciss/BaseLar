@@ -102,3 +102,54 @@ jobs:
             sleep 5
           done
           gh release view "$tag" --json assets -q '.assets[].name' || true
+
+  # Публикация в PyPI по тегу через Trusted Publishing (OIDC, без токенов).
+  # Один раз настраивается на PyPI: publisher = этот репозиторий + workflow
+  # ci.yml + environment `release`. Шаг идемпотентен: если версия уже в
+  # индексе, повторный тег не роняет CI.
+  publish:
+    name: publish (PyPI, trusted publishing)
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: dist
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: "latest"
+
+      - name: Publish to PyPI
+        run: |
+          set -euo pipefail
+          pkg="$(sed -n 's/^name = "\(.*\)"/\1/p' pyproject.toml | head -1)"
+          version="${GITHUB_REF_NAME#v}"
+          # JSON-эндпоинт PyPI отстаёт; pip ставит с simple — проверяем его.
+          already() {
+            curl -fsS -m 10 "https://pypi.org/simple/$pkg/" | grep -q ">$pkg-$version-"
+          }
+          if already; then
+            echo "skip: $pkg $version уже в индексе"
+            exit 0
+          fi
+          # «File already exists» при живом файле — успех, а не падение:
+          # распознаём по тексту, без сетевых fallback-проверок.
+          if ! out=$(uv publish --trusted-publishing always dist/* 2>&1); then
+            if printf '%s' "$out" | grep -qi 'already exists'; then
+              echo "skip: $pkg $version уже на PyPI"
+            else
+              printf '%s\n' "$out" >&2
+              exit 1
+            fi
+          else
+            printf '%s\n' "$out"
+          fi

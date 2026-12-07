@@ -15,6 +15,28 @@ project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-07
+
+### Added
+
+- **Ритуалы агента в шаблоне**: `scripts/agent.sh` (status/verify/gate/
+  release/watch), `scripts/state.sh` + генерируемый `STATE.md`,
+  `make state` и `make gate`, `AGENTS.md` с правилами и граблями.
+- **Публичный шаблон**: `LICENSE` (MIT), метаданные пакета (`license`,
+  `keywords`, `classifiers`, `[project.urls]`), раздел README «Форк за
+  десять минут» и уточнённый раздел лицензии.
+- **`py.typed`** в пакете и в колесе: шаблон ставится как типизированный.
+- **Публикация в PyPI по тегу** (Trusted Publishing, OIDC): job `publish`,
+  идемпотентный к повторным тегам; проверка «уже в индексе» идёт по
+  simple-индексу, «file already exists» считается успехом.
+- `lambda/DELIVERY.md`: очередь шагов, правила релиза, собранные на
+  практике ограничения CI.
+
+### Changed
+
+- Требование к Python оставлено `>=3.13,<3.15`: 3.11 — уже слишком старая
+  версия для новых проектов, деградация не планируется.
+
 ## [0.7.5] - 2026-11-26
 
 ### Added

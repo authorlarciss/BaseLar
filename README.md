@@ -38,6 +38,21 @@ make test
 make run
 ```
 
+## Форк за десять минут
+
+1. Скопировать репозиторий и переименовать пакет:
+   `make strip-template` (убирает template-обвязку) и, если нужно,
+   `make prune-examples` (примеры паттернов).
+2. `pyproject.toml`: `name`, `description`, `[project.urls]`, при
+   необходимости `license`; `nu/mu/public/__init__.py` — версия и
+   `CONTRACT_VERSION`.
+3. `CHANGELOG.md` — с чистого листа, первая запись `## [0.1.0]`;
+   `lambda/PLAN.md` и `lambda/DELIVERY.md` — под свой продукт.
+4. Настроить на PyPI Trusted Publisher (репозиторий + `ci.yml` +
+   environment `release`) — после этого тег публикует пакет сам.
+5. Проверить, что ритуалы живы: `scripts/agent.sh status`, `make gate`,
+   `make state`.
+
 ## Использование шаблона
 
 1. На GitHub — «Use this template» → «Create a new repository».
@@ -143,4 +158,10 @@ make install-pip
 
 ## Лицензия
 
-Внутренний проект экосистемы LAR.
+MIT — см. `LICENSE`. Шаблон публичный: форк может менять лицензию под свои
+нужды, но уведомление об авторских правах и текст разрешения должны
+сохраниться, а в README форка принято указывать, что проект сделан на
+BaseLar.
+
+Метаданные пакета (`license`, `classifiers`, `[project.urls]`) и `py.typed`
+в колесе уже настроены: шаблон устанавливается как типизированный пакет.
