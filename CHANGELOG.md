@@ -15,13 +15,23 @@ project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-07
+
+### Added
+
+- `make hooks` и `scripts/install-hooks.sh`: git-хук `pre-commit`, который
+  держит окружения в `<repo>/.cache/pre-commit`. В агентских песочницах
+  `~/.cache` обычно только для чтения, и коммит падал до проверок. `fork.sh`
+  ставит хук автоматически; `.cache/` в `.gitignore`.
+- `AGENTS.md` §5a: что делать, если хук всё же недоступен (правило про
+  `--no-verify` только после зелёного `make check`).
+
 ### Fixed
 
 - `make dist` больше не требует `eta/rename_package.py`: форк снимает эту
   одноразовую утилиту, и сборка падала (`No module named eta.rename_package`).
-  Теперь при её отсутствии пакет собирается напрямую.
-
-## [Unreleased]
+  Теперь при её отсутствии пакет собирается напрямую. Нашлось на LarStore
+  v0.1.0a1; запись в `lambda/DELIVERY.md` (T7).
 
 ### Changed
 
