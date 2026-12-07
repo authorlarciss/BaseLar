@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68", "wheel"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -12,14 +12,12 @@ authors = [
     { name = "authorlarciss", email = "author.larciss@gmail.com" }
 ]
 dependencies = []
-license = { text = "MIT" }
-# PEP 639 (`license = "MIT"`, `license-files`) — после перехода на
-# setuptools>=77; сейчас table-форма работает и на 68+.
+license = "MIT"
+license-files = ["LICENSE"]
 keywords = ["template", "architecture", "modular", "layout"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
-    "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3.13",
     "Typing :: Typed",

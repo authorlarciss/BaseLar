@@ -48,10 +48,15 @@ make run
    `CONTRACT_VERSION`.
 3. `CHANGELOG.md` — с чистого листа, первая запись `## [0.1.0]`;
    `lambda/PLAN.md` и `lambda/DELIVERY.md` — под свой продукт.
-4. Настроить на PyPI Trusted Publisher (репозиторий + `ci.yml` +
-   environment `release`) — после этого тег публикует пакет сам.
+4. Проверить упаковку: `uv build --wheel` — колесо должно содержать
+   `py.typed`, `License-Expression: MIT` и `license-files` (это же делает
+   CI на теге, без публикации).
 5. Проверить, что ритуалы живы: `scripts/agent.sh status`, `make gate`,
    `make state`.
+
+Публиковать сам шаблон в PyPI не нужно: его клонируют, а не ставят
+зависимостью. Если у проекта появится CLI-скелет (`baselar new`), в PyPI
+пойдёт он — тогда Trusted Publisher настраивается под него.
 
 ## Использование шаблона
 
