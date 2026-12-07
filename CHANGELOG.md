@@ -15,6 +15,14 @@ project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [Unreleased]
+
+### Changed
+
+- Шаблон опубликован: репозиторий публичный, лицензия MIT, релиз `v0.8.0`
+  с колесом и sdist.
+- Ветки `nu` и `omega` защищены: force-push и удаление запрещены.
+
 ## [0.8.0] - 2026-12-07
 
 ### Added
