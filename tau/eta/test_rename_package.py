@@ -89,3 +89,31 @@ def test_main_dry_run(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> Non
     root = project(tmp_path)
     assert main(["--root", str(root), "--to", "demo_core", "--dry-run"]) == 0
     assert "would rename" in capsys.readouterr().out
+
+
+def test_iter_files_skips_dirs_and_unknown_suffixes(tmp_path: Path) -> None:
+    """iter_files: пропускает кэши и бинарные файлы, оставляет текст."""
+    from eta.rename_package import iter_files
+
+    (tmp_path / "nu").mkdir()
+    (tmp_path / "nu" / "mod.py").write_text("x = 1\n", encoding="utf-8")
+    (tmp_path / "nu" / "__pycache__").mkdir()
+    (tmp_path / "nu" / "__pycache__" / "mod.py").write_text("x = 1\n", encoding="utf-8")
+    (tmp_path / "logo.png").write_bytes(b"\x89PNG")
+    (tmp_path / "Makefile").write_text("all:\n", encoding="utf-8")
+
+    files = {path.name for path in iter_files(tmp_path)}
+    assert files == {"mod.py", "Makefile"}
+
+
+def test_rename_package_reports_missing_and_existing(tmp_path: Path) -> None:
+    """Ошибки переименования говорят, чего не хватает, а не падают трейсбеком."""
+    from eta.rename_package import RenameError, rename_package
+
+    with pytest.raises(RenameError, match="source package not found"):
+        rename_package(tmp_path, "demo_core")
+
+    (tmp_path / "nu").mkdir()
+    (tmp_path / "demo_core").mkdir()
+    with pytest.raises(RenameError, match="target already exists"):
+        rename_package(tmp_path, "demo_core")
