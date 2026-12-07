@@ -82,3 +82,37 @@ def test_second_run_is_noop(tmp_path: Path) -> None:
     root = project(tmp_path)
     assert clean_reexports(root)
     assert clean_reexports(root) == []
+
+
+def test_tests_of_examples_are_removed(tmp_path: Path) -> None:
+    """Тест, который проверяет пример, вместе с примером и уходит."""
+    from eta.fork_cleanup import clean_tests
+
+    keep = tmp_path / "tau" / "beta" / "test_ok.py"
+    keep.parent.mkdir(parents=True)
+    keep.write_text("def test_ok() -> None:\n    assert True\n", encoding="utf-8")
+    example = tmp_path / "tau" / "psi" / "test_smoke.py"
+    example.parent.mkdir(parents=True)
+    example.write_text(
+        "from nu.psi.bootstrap import build_application\n\n\ndef test_smoke() -> None:\n    build_application()\n",
+        encoding="utf-8",
+    )
+
+    removed = clean_tests(tmp_path)
+    assert str(example.relative_to(tmp_path)) in removed
+    assert not example.exists()
+    assert keep.exists(), "тесты проекта остаются"
+
+
+def test_clean_tests_without_tau_and_dry_run(tmp_path: Path) -> None:
+    """Нет каталога тестов — пусто; dry-run перечисляет, но не удаляет."""
+    from eta.fork_cleanup import clean_tests
+
+    assert clean_tests(tmp_path) == []
+
+    example = tmp_path / "tau" / "psi" / "test_smoke.py"
+    example.parent.mkdir(parents=True)
+    example.write_text("from nu.psi.application import Application\n", encoding="utf-8")
+    removed = clean_tests(tmp_path, dry_run=True)
+    assert str(example.relative_to(tmp_path)) in removed
+    assert example.exists(), "dry-run не удаляет"

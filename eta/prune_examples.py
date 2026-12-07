@@ -29,6 +29,7 @@ from pathlib import Path
 from typing import Final
 
 from eta.fork_cleanup import clean_reexports as _clean_reexports
+from eta.fork_cleanup import clean_tests as _clean_tests
 
 #: Файлы-примеры и их тесты (относительно корня проекта).
 EXAMPLE_FILES: Final[tuple[str, ...]] = (
@@ -66,6 +67,7 @@ def prune(root: Path, *, dry_run: bool = False) -> tuple[list[str], list[str]]:
         removed.append(relative)
     if removed and not dry_run:
         _clean_reexports(root)
+        _clean_tests(root)
     return removed, missing
 
 

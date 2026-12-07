@@ -9,7 +9,6 @@
 
 from __future__ import annotations
 
-import sys
 from pathlib import Path
 from typing import Final
 
@@ -81,6 +80,32 @@ def _rewrite(path: Path) -> bool:
     return changed
 
 
+def clean_tests(root: Path, *, dry_run: bool = False) -> list[str]:
+    """Удалить тесты, которые проверяют только примеры.
+
+    Файл тестов, который импортирует снятые имена (`Application`,
+    `build_application`), проверяет поведение примера, а не проекта: в форке
+    его нужно убрать, иначе `make check` красный по чужой причине.
+    """
+    removed: list[str] = []
+    tests = root / "tau"
+    if not tests.is_dir():
+        return removed
+    for path in sorted(tests.rglob("*.py")):
+        text = path.read_text(encoding="utf-8")
+        if not text:
+            continue
+        hit = any(module in text for module in REMOVED_MODULES) or any(
+            f"import {name}" in text or f"import {name} as" in text for name in REMOVED_NAMES
+        )
+        if not hit:
+            continue
+        if not dry_run:
+            path.unlink()
+        removed.append(str(path.relative_to(root)))
+    return removed
+
+
 def clean_reexports(root: Path, *, dry_run: bool = False) -> list[str]:
     """Почистить фасады и сборку. Вернуть список изменённых файлов."""
     changed: list[str] = []
@@ -107,16 +132,3 @@ def clean_reexports(root: Path, *, dry_run: bool = False) -> list[str]:
             entry.write_text(MAIN_STUB, encoding="utf-8")
         changed.append(str(entry.relative_to(root)))
     return changed
-
-
-def main(argv: list[str] | None = None) -> int:
-    """Точка входа для ручного прогона."""
-    del argv
-    root = Path(__file__).resolve().parent.parent
-    for relative in clean_reexports(root):
-        print(f"cleaned: {relative}")
-    return 0
-
-
-if __name__ == "__main__":
-    sys.exit(main())
