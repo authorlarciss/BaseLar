@@ -117,9 +117,37 @@ def test_facades_import() -> None:
         importlib.import_module(f"${TARGET}.{axis}")
 
 
-def test_context_is_built() -> None:
-    """Сборка контекста — рабочая заготовка вместо удалённого примера."""
-    assert isinstance(build_context(), Context)
+def test_context_registry() -> None:
+    """Контекст регистрирует и отдаёт экземпляры, на отсутствии — KeyError."""
+    context = build_context()
+    assert isinstance(context, Context)
+    context.register("resolver", object())
+    assert context.resolve("resolver") is not None
+    try:
+        context.resolve("missing")
+    except KeyError:
+        pass
+    else:  # pragma: no cover - защита от регрессии
+        raise AssertionError("resolve должен бросать KeyError")
+
+
+def test_logging_filter() -> None:
+    """Контекстный фильтр логов добавляет request_id/user_id."""
+    import logging
+
+    from ${TARGET}.sigma._internal.filters import ContextFilter
+    from ${TARGET}.sigma.public.context import request_id_var, user_id_var
+
+    token_req = request_id_var.set("req-1")
+    token_user = user_id_var.set("user-1")
+    try:
+        record = logging.LogRecord("x", logging.INFO, __file__, 1, "m", None, None)
+        assert ContextFilter().filter(record) is True
+        assert record.request_id == "req-1"
+        assert record.user_id == "user-1"
+    finally:
+        request_id_var.reset(token_req)
+        user_id_var.reset(token_user)
 SMOKE
   "$PY" -m ruff format "$ROOT/tau/psi/test_smoke.py" >/dev/null 2>&1 || true
 fi
