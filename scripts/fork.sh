@@ -152,6 +152,11 @@ SMOKE
   "$PY" -m ruff format "$ROOT/tau/psi/test_smoke.py" >/dev/null 2>&1 || true
 fi
 
+if [ -z "$DRY" ]; then
+  step "хуки: pre-commit с кешем внутри проекта"
+  ./scripts/install-hooks.sh || echo "fork: хук не установлен (не критично, см. make hooks)" >&2
+fi
+
 if [ -n "$RUN_CHECK" ] && [ -z "$DRY" ]; then
   step "проверка: make check"
   if make check; then
@@ -173,5 +178,5 @@ fork: готово. Дальше руками:
   - CHANGELOG.md: с чистого листа, с `## [0.1.0]`;
   - lambda/PLAN.md и lambda/DELIVERY.md: под свой продукт;
   - nu/mu/public/__init__.py: версия и CONTRACT_VERSION;
-  - make gate и scripts/agent.sh status.
+  - make gate, make hooks (кеш pre-commit внутри проекта) и scripts/agent.sh status.
 NEXT

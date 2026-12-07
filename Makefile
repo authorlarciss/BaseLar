@@ -82,6 +82,9 @@ fork:
 	@test -n "$(TARGET)" || (echo "нужен TARGET=имя_пакета, например: make fork TARGET=mypkg"; exit 2)
 	@./scripts/fork.sh --to "$(TARGET)" $(FORK_ARGS)
 
+hooks:
+	@./scripts/install-hooks.sh
+
 state:
 	@./scripts/state.sh
 

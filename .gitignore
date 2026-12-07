@@ -56,3 +56,6 @@ logs/
 
 # Деплой-сборка с переименованием пакета
 .deploy/
+
+# Кеш pre-commit внутри проекта (scripts/install-hooks.sh)
+.cache/
