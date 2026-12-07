@@ -93,6 +93,37 @@ if [ -z "$DRY" ]; then
   "$PY" -m eta.sync_contracts >/dev/null
 fi
 
+if [ -z "$DRY" ]; then
+  # Смоук форка: после чистки остаются пустые фасады и заготовка
+  # build_context — без теста они не покрыты, и порог 93% не держится.
+  step "смоук: tau/psi/test_smoke.py"
+  mkdir -p "$ROOT/tau/psi"
+  cat > "$ROOT/tau/psi/test_smoke.py" <<SMOKE
+"""Смоук форка: пакет и его фасады импортируются, контекст создаётся."""
+
+from __future__ import annotations
+
+import importlib
+
+from ${TARGET}.psi import Context
+from ${TARGET}.psi.bootstrap import build_context
+
+AXES = ("alpha", "beta", "gamma", "delta", "epsilon", "iota", "psi", "sigma", "mu", "zeta")
+
+
+def test_facades_import() -> None:
+    """Каждый модуль пакета импортируется: фасады не ссылаются на снятое."""
+    for axis in AXES:
+        importlib.import_module(f"${TARGET}.{axis}")
+
+
+def test_context_is_built() -> None:
+    """Сборка контекста — рабочая заготовка вместо удалённого примера."""
+    assert isinstance(build_context(), Context)
+SMOKE
+  "$PY" -m ruff format "$ROOT/tau/psi/test_smoke.py" >/dev/null 2>&1 || true
+fi
+
 if [ -n "$RUN_CHECK" ] && [ -z "$DRY" ]; then
   step "проверка: make check"
   if make check; then
