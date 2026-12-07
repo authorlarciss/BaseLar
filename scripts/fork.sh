@@ -138,7 +138,7 @@ def test_logging_filter() -> None:
     from ${TARGET}.sigma._internal.filters import ContextFilter
     from ${TARGET}.sigma.public.context import request_id_var, user_id_var
 
-    token_req = request_id_var.set("req-1")  # type: ignore[arg-type]
+    token_req = request_id_var.set("req-1")
     token_user = user_id_var.set("user-1")  # type: ignore[arg-type]
     try:
         record = logging.LogRecord("x", logging.INFO, __file__, 1, "m", None, None)
