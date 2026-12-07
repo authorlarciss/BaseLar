@@ -1,4 +1,4 @@
-.PHONY: help install install-pip lock lint lint-imports contracts contracts-check strip-template prune-examples dist typecheck format format-check check ci test test-unit test-integration test-contract test-e2e test-module run clean
+.PHONY: help install install-pip lock state gate lint lint-imports contracts contracts-check strip-template prune-examples dist typecheck format format-check check ci test test-unit test-integration test-contract test-e2e test-module run clean
 
 PYTHON := python3
 VENV := .venv
@@ -18,6 +18,8 @@ help:
 	@echo "  make lint-imports  — import-linter"
 	@echo "  make contracts     — пересчитать белые списки import-linter из дерева nu/"
 	@echo "  make contracts-check — проверить, что белые списки не устарели"
+	@echo "  make state         — перегенерировать STATE.md"
+	@echo "  make gate          — make check с коротким итогом (scripts/agent.sh gate)"
 	@echo "  make typecheck     — mypy (strict, nu + tau + eta)"
 	@echo "  make format        — ruff format + ruff check --fix"
 	@echo "  make format-check  — ruff format --check (без изменений)"
@@ -73,6 +75,13 @@ format-check:
 	$(RUFF) format --check nu tau eta
 
 check: format-check lint lint-imports contracts-check typecheck test
+
+# Ритуалы агента: короткий вывод вместо длинных логов (scripts/agent.sh).
+state:
+	@./scripts/state.sh
+
+gate:
+	@./scripts/agent.sh gate
 
 ci: check
 
