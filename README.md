@@ -54,9 +54,24 @@ make run
 5. Проверить, что ритуалы живы: `scripts/agent.sh status`, `make gate`,
    `make state`.
 
-Публиковать сам шаблон в PyPI не нужно: его клонируют, а не ставят
-зависимостью. Если у проекта появится CLI-скелет (`baselar new`), в PyPI
-пойдёт он — тогда Trusted Publisher настраивается под него.
+### Публикация: образец в CI
+
+Сам BaseLar в PyPI не публикуется — его клонируют, а не ставят
+зависимостью. Но в `.github/workflows/ci.yml` лежит job `publish` —
+**готовый алгоритм** для продукта из шаблона:
+
+- публикация только из тега, только по OIDC (`id-token: write`,
+  environment `release`), токенов в секретах нет;
+- «уже опубликовано» проверяется по **simple-индексу** (JSON-эндпоинт
+  PyPI отстаёт, а pip ставит с simple);
+- `File already exists` при живом файле — успех: пересозданный тег не
+  роняет CI;
+- `dist/*` берётся из артефакта job'а `dist`, а не собирается заново.
+
+По умолчанию job **выключен**: `if: vars.PUBLISH_ENABLED == 'true'`.
+Чтобы включить в форке: Settings → Secrets and variables → Actions →
+Variables → `PUBLISH_ENABLED=true`, и настроить Trusted Publisher на PyPI
+(репозиторий + `ci.yml` + environment `release`).
 
 ## Использование шаблона
 
