@@ -15,6 +15,12 @@ project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+### Fixed
+
+- `make dist` больше не требует `eta/rename_package.py`: форк снимает эту
+  одноразовую утилиту, и сборка падала (`No module named eta.rename_package`).
+  Теперь при её отсутствии пакет собирается напрямую.
+
 ## [Unreleased]
 
 ### Changed

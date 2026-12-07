@@ -119,10 +119,17 @@ prune-examples:
 DIST_PACKAGE ?= baselar_nu
 DIST_DIR ?= .deploy
 
+# `eta/rename_package.py` — одноразовая утилита: форк её снимает, потому что
+# пакет уже переименован. Поэтому dist умеет оба пути (см. DELIVERY.md, T7).
 dist: contracts-check
 	rm -rf $(DIST_DIR) dist
-	$(PY) -m eta.rename_package --to $(DIST_PACKAGE) --from-dir $(DIST_DIR)
-	cd $(DIST_DIR) && uv build --out-dir ../dist
+	@if [ -f eta/rename_package.py ]; then \
+		$(PY) -m eta.rename_package --to $(DIST_PACKAGE) --from-dir $(DIST_DIR); \
+		cd $(DIST_DIR) && uv build --out-dir ../dist; \
+	else \
+		echo "eta/rename_package.py отсутствует (форк уже переименован) — собираем напрямую"; \
+		uv build --out-dir dist; \
+	fi
 	@ls -1 dist
 
 run:
