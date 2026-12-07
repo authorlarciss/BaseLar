@@ -24,8 +24,43 @@ import shutil
 import sys
 from pathlib import Path
 
-#: Имя пакета в разработке.
+#: Имя пакета-источника по умолчанию (в шаблоне).
 SOURCE_PACKAGE = "nu"
+
+
+def detect_package(root: Path) -> str:
+    """Определить имя текущего пакета по дереву, а не по константе.
+
+    После первого переименования пакет уже не `nu`, и инструмент должен
+    работать с фактическим именем: иначе повторное переименование форка
+    ломается, а тесты самого инструмента падают.
+    """
+    candidates = sorted(
+        path.name
+        for path in Path(root).iterdir()
+        if path.is_dir()
+        and (path / "psi").is_dir()
+        and (path / "mu").is_dir()
+        and (path / "alpha").is_dir()
+    )
+    if len(candidates) == 1:
+        return candidates[0]
+    pyproject = Path(root) / "pyproject.toml"
+    if pyproject.is_file():
+        import tomllib
+
+        data = tomllib.loads(pyproject.read_text(encoding="utf-8"))
+        include = (
+            data.get("tool", {})
+            .get("setuptools", {})
+            .get("packages", {})
+            .get("find", {})
+            .get("include", [])
+        )
+        if include:
+            return str(include[0]).rstrip("*")
+    raise RenameError(f"cannot detect source package in {root}")
+
 
 #: Расширения, в которых переписывается имя пакета.
 TEXT_SUFFIXES = frozenset(
@@ -59,19 +94,24 @@ class RenameError(RuntimeError):
     """Переименование невозможно: неверное имя или конфликт путей."""
 
 
-def validate_target(target: str) -> None:
-    """Имя пакета: идентификатор Python, не `nu`, не служебное."""
+def validate_target(target: str, source: str = SOURCE_PACKAGE) -> None:
+    """Имя пакета: идентификатор Python, не текущее имя, не служебное."""
     if not target.isidentifier():
         raise RenameError(f"{target!r} is not a valid Python identifier")
-    if target == SOURCE_PACKAGE:
+    if target == source:
         raise RenameError("target must differ from the source package name")
     if target.startswith("_"):
         raise RenameError("target must not start with an underscore")
 
 
-def rewrite_text(text: str, target: str) -> str:
-    """Заменить токен `nu` на `target`."""
-    return _WORD_NU.sub(target, text)
+def _word(source: str) -> re.Pattern[str]:
+    """Регулярка на токен имени пакета (граница слова)."""
+    return re.compile(rf"\b{re.escape(source)}\b")
+
+
+def rewrite_text(text: str, target: str, source: str = SOURCE_PACKAGE) -> str:
+    """Заменить имя пакета `source` на `target` по границе слова."""
+    return _word(source).sub(target, text)
 
 
 def iter_files(root: Path) -> list[Path]:
@@ -90,9 +130,10 @@ def iter_files(root: Path) -> list[Path]:
 
 def rename_package(root: Path, target: str, *, dry_run: bool = False) -> list[Path]:
     """Переименовать пакет и переписать упоминания. Возвращает изменённые файлы."""
-    validate_target(target)
+    source_name = detect_package(root)
+    validate_target(target, source_name)
 
-    source = root / SOURCE_PACKAGE
+    source = root / source_name
     destination = root / target
     if not source.is_dir():
         raise RenameError(f"source package not found: {source}")
@@ -100,14 +141,14 @@ def rename_package(root: Path, target: str, *, dry_run: bool = False) -> list[Pa
         raise RenameError(f"target already exists: {destination}")
 
     if dry_run:
-        return [path for path in iter_files(root) if _WORD_NU.search(_read(path))]
+        return [path for path in iter_files(root) if _word(source_name).search(_read(path))]
 
     source.rename(destination)
 
     changed: list[Path] = []
     for path in iter_files(root):
         text = _read(path)
-        updated = rewrite_text(text, target)
+        updated = rewrite_text(text, target, source_name)
         if updated != text:
             path.write_text(updated, encoding="utf-8")
             changed.append(path)
@@ -123,7 +164,8 @@ def _read(path: Path) -> str:
 
 def leftover_imports(root: Path) -> list[str]:
     """Строки, где ещё остались импорты старого пакета (диагностика)."""
-    pattern = re.compile(rf"^\s*(from|import)\s+{SOURCE_PACKAGE}\b", re.MULTILINE)
+    name = detect_package(root) if (root / "nu").is_dir() else SOURCE_PACKAGE
+    pattern = re.compile(rf"^\s*(from|import)\s+{re.escape(name)}\b", re.MULTILINE)
     leftovers: list[str] = []
     for path in iter_files(root):
         if path.suffix not in {".py", ".pyi"}:
@@ -176,12 +218,12 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     if args.dry_run:
-        print(f"would rename {SOURCE_PACKAGE} -> {args.to} and touch {len(changed)} files")
+        print(f"would rename {detect_package(root)} -> {args.to} and touch {len(changed)} files")
         for path in changed[:20]:
             print(f"  {path.relative_to(root)}")
         return 0
 
-    print(f"renamed {SOURCE_PACKAGE} -> {args.to}; touched {len(changed)} files")
+    print(f"renamed {args.to} -> {args.to}; touched {len(changed)} files")
     leftovers = leftover_imports(root)
     if leftovers:
         print("error: leftover imports found in:", file=sys.stderr)

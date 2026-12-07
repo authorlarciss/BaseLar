@@ -73,6 +73,14 @@ step "3/5 rename-package -> $TARGET"
 "$PY" -m eta.rename_package --root "$ROOT" --to "$TARGET" $DRY
 
 if [ -z "$DRY" ]; then
+  # Инструмент одноразовый: он уже переименовал пакет и переписал тексты,
+  # включая собственные константы и тестовые фикстуры. В форке он больше не
+  # нужен, а его тесты после переименования проверяли бы себя.
+  rm -f "$ROOT/eta/rename_package.py" "$ROOT/tau/eta/test_rename_package.py"
+  echo "removed: eta/rename_package.py, tau/eta/test_rename_package.py (одноразовые)"
+fi
+
+if [ -z "$DRY" ]; then
   # rename переписывает импорты построчно: длинные строки и порядок импортов
   # после него не совпадают с ruff. Форматируем и чиним здесь, а не руками.
   step "4/5 форма: ruff format + ruff check --fix"

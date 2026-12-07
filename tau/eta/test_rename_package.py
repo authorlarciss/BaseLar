@@ -110,10 +110,30 @@ def test_rename_package_reports_missing_and_existing(tmp_path: Path) -> None:
     """Ошибки переименования говорят, чего не хватает, а не падают трейсбеком."""
     from eta.rename_package import RenameError, rename_package
 
-    with pytest.raises(RenameError, match="source package not found"):
+    with pytest.raises(RenameError, match="cannot detect source package"):
         rename_package(tmp_path, "demo_core")
 
-    (tmp_path / "nu").mkdir()
+    for part in ("psi", "mu", "alpha"):
+        (tmp_path / "nu" / part).mkdir(parents=True)
     (tmp_path / "demo_core").mkdir()
     with pytest.raises(RenameError, match="target already exists"):
         rename_package(tmp_path, "demo_core")
+
+
+def test_second_rename_detects_current_name(tmp_path: Path) -> None:
+    """После форка пакет уже не `nu`: инструмент работает с фактическим именем."""
+    from eta.rename_package import detect_package, rename_package
+
+    for part in ("psi", "mu", "alpha"):
+        (tmp_path / "nu" / part).mkdir(parents=True)
+    (tmp_path / "nu" / "__init__.py").write_text('"""pkg."""\n', encoding="utf-8")
+    (tmp_path / "pyproject.toml").write_text(
+        '[tool.setuptools.packages.find]\ninclude = ["nu*"]\n', encoding="utf-8"
+    )
+
+    rename_package(tmp_path, "demo_core")
+    assert detect_package(tmp_path) == "demo_core"
+
+    rename_package(tmp_path, "next_core")
+    assert detect_package(tmp_path) == "next_core"
+    assert not (tmp_path / "demo_core").exists()
