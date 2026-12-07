@@ -33,6 +33,10 @@ project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.ht
   метаданные PEP 639, артефакты кладутся в релиз.
 - `lambda/DELIVERY.md`: очередь шагов, правила релиза, собранные на
   практике ограничения CI.
+- **Форк одной командой**: `scripts/fork.sh` и `make fork TARGET=…` —
+  фиксированный порядок `strip_template` → `prune_examples` →
+  `rename_package` → `ruff format` → `sync_contracts`, проверка чистого
+  дерева, `--dry-run`, `--check` и чек-лист ручных правок.
 
 ### Changed
 

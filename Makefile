@@ -1,4 +1,4 @@
-.PHONY: help install install-pip lock state gate lint lint-imports contracts contracts-check strip-template prune-examples dist typecheck format format-check check ci test test-unit test-integration test-contract test-e2e test-module run clean
+.PHONY: help install install-pip lock state gate fork lint lint-imports contracts contracts-check strip-template prune-examples dist typecheck format format-check check ci test test-unit test-integration test-contract test-e2e test-module run clean
 
 PYTHON := python3
 VENV := .venv
@@ -18,6 +18,7 @@ help:
 	@echo "  make lint-imports  — import-linter"
 	@echo "  make contracts     — пересчитать белые списки import-linter из дерева nu/"
 	@echo "  make contracts-check — проверить, что белые списки не устарели"
+	@echo "  make fork TARGET=x — форк шаблона: strip-template, prune-examples, rename (TARGET — имя пакета)"
 	@echo "  make state         — перегенерировать STATE.md"
 	@echo "  make gate          — make check с коротким итогом (scripts/agent.sh gate)"
 	@echo "  make typecheck     — mypy (strict, nu + tau + eta)"
@@ -77,6 +78,10 @@ format-check:
 check: format-check lint lint-imports contracts-check typecheck test
 
 # Ритуалы агента: короткий вывод вместо длинных логов (scripts/agent.sh).
+fork:
+	@test -n "$(TARGET)" || (echo "нужен TARGET=имя_пакета, например: make fork TARGET=mypkg"; exit 2)
+	@./scripts/fork.sh --to "$(TARGET)" $(FORK_ARGS)
+
 state:
 	@./scripts/state.sh
 

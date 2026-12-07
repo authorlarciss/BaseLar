@@ -40,9 +40,14 @@ make run
 
 ## Форк за десять минут
 
-1. Скопировать репозиторий и переименовать пакет:
-   `make strip-template` (убирает template-обвязку) и, если нужно,
-   `make prune-examples` (примеры паттернов).
+1. Форк одной командой: `make fork TARGET=my_pkg` (или
+   `scripts/fork.sh --to my_pkg`). Она прогоняет шаги в фиксированном
+   порядке — `strip_template` → `prune_examples` → `rename_package` —
+   затем `ruff format`/`--fix` и `sync_contracts`, и печатает чек-лист.
+   Посмотреть без изменений: `make fork TARGET=my_pkg FORK_ARGS=--dry-run`.
+   `--check` в конце прогоняет `make check`: первый раз он, скорее всего,
+   красный — `prune_examples` намеренно оставляет ручные правки
+   (реэкспорты в фасадах, `psi/bootstrap`, `psi/__init__`, `main`).
 2. `pyproject.toml`: `name`, `description`, `[project.urls]`, при
    необходимости `license`; `nu/mu/public/__init__.py` — версия и
    `CONTRACT_VERSION`.

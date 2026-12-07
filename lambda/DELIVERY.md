@@ -21,7 +21,7 @@
 | T1 | ✅ Ритуалы агента — `scripts/agent.sh`, `state.sh`, `STATE.md`, `AGENTS.md`, `make state/gate` | каркас | короткий вывод вместо логов, факты в STATE | `scripts/agent.sh status` и `make gate` работают в чистом форке |
 | T2 | Публичный шаблон: лицензия и метаданные | упаковка | `LICENSE` (MIT), `license`, `classifiers`, `[project.urls]`, `py.typed` в колесе | `uv build` даёт колесо с `py.typed`; метаданные видны в PyPI |
 | T3 | Образец публикации в CI | CI | job `publish` с алгоритмом (OIDC, simple-индекс, «already exists» = успех), **выключен** переменной `PUBLISH_ENABLED`; сам BaseLar в PyPI не публикуется | в шаблоне job пропускается; форк включает переменную и публикует тегом |
-| T4 | README для форка | docs | «форк за 10 минут»: что менять, `strip-template`, `prune-examples`, первые шаги | новый проект стартует по README без вопросов |
+| T4 | Форк одной командой | каркас | `scripts/fork.sh` + `make fork TARGET=…`: фиксированный порядок (`strip_template` → `prune_examples` → `rename_package` → format → `sync_contracts`), отчёт и `--check` | клон форка проходит шаги без ручного порядка; чек-лист ручных правок напечатан |
 | T5 | Порог покрытия | CI | `--cov-fail-under=93` в конфиге pytest | падение покрытия валит `make gate` |
 | T6 | Релиз шаблона 0.8.0 | — | CHANGELOG, версия, тег, артефакты в релизе | тег `v0.8.0` с колесом и sdist в релизе |
 
