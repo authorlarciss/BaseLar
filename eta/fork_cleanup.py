@@ -80,12 +80,43 @@ def _rewrite(path: Path) -> bool:
     return changed
 
 
-def clean_tests(root: Path, *, dry_run: bool = False) -> list[str]:
-    """Удалить тесты, которые проверяют только примеры.
+def _imports_examples(text: str) -> bool:
+    """Ссылается ли модуль на снятые примеры — по AST, а не по подстроке.
 
-    Файл тестов, который импортирует снятые имена (`Application`,
-    `build_application`), проверяет поведение примера, а не проекта: в форке
-    его нужно убрать, иначе `make check` красный по чужой причине.
+    Подстрока ловит упоминания в комментариях и строках («в отличие от
+    Application…») и удаляет живые тесты. Проверяем только импорты.
+    """
+    import ast
+
+    try:
+        tree = ast.parse(text)
+    except SyntaxError:
+        return False
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom):
+            if node.module in REMOVED_MODULES:
+                return True
+            if any(alias.name in REMOVED_NAMES for alias in node.names):
+                return True
+            if node.module and any(
+                node.module.startswith(f"{module}.") for module in REMOVED_MODULES
+            ):
+                return True
+        elif isinstance(node, ast.Import):
+            for alias in node.names:
+                if alias.name in REMOVED_MODULES:
+                    return True
+                if any(alias.name.startswith(f"{module}.") for module in REMOVED_MODULES):
+                    return True
+    return False
+
+
+def clean_tests(root: Path, *, dry_run: bool = False) -> list[str]:
+    """Удалить тесты, которые проверяют только снятые примеры.
+
+    Решение принимается по импортам (AST): тест, который лишь упоминает
+    `Application` в комментарии, остаётся. Удаляется файл, который
+    действительно импортирует снятый модуль или имя.
     """
     removed: list[str] = []
     tests = root / "tau"
@@ -93,12 +124,7 @@ def clean_tests(root: Path, *, dry_run: bool = False) -> list[str]:
         return removed
     for path in sorted(tests.rglob("*.py")):
         text = path.read_text(encoding="utf-8")
-        if not text:
-            continue
-        hit = any(module in text for module in REMOVED_MODULES) or any(
-            f"import {name}" in text or f"import {name} as" in text for name in REMOVED_NAMES
-        )
-        if not hit:
+        if not text or not _imports_examples(text):
             continue
         if not dry_run:
             path.unlink()

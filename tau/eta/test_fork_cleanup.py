@@ -116,3 +116,45 @@ def test_clean_tests_without_tau_and_dry_run(tmp_path: Path) -> None:
     removed = clean_tests(tmp_path, dry_run=True)
     assert str(example.relative_to(tmp_path)) in removed
     assert example.exists(), "dry-run не удаляет"
+
+
+def test_comment_mention_keeps_test(tmp_path: Path) -> None:
+    """Упоминание в комментарии — не повод удалять тест: решают импорты."""
+    from eta.fork_cleanup import clean_tests
+
+    keep = tmp_path / "tau" / "psi" / "test_notes.py"
+    keep.parent.mkdir(parents=True)
+    keep.write_text(
+        '"""Проверка контекста: в отличие от Application, тут всё явно."""\n\n'
+        "from nu.psi.context import Context\n\n\ndef test_ctx() -> None:\n    assert Context()\n",
+        encoding="utf-8",
+    )
+    assert clean_tests(tmp_path) == []
+    assert keep.exists()
+
+
+def test_plain_import_and_submodule_are_detected(tmp_path: Path) -> None:
+    """`import nu.psi.application` и подмодуль тоже считаются ссылкой на пример."""
+    from eta.fork_cleanup import clean_tests
+
+    tests = tmp_path / "tau" / "psi"
+    tests.mkdir(parents=True)
+    plain = tests / "test_plain.py"
+    plain.write_text("import nu.psi.application\n", encoding="utf-8")
+    sub = tests / "test_sub.py"
+    sub.write_text("from nu.psi.application.core import Application\n", encoding="utf-8")
+
+    removed = clean_tests(tmp_path)
+    assert str(plain.relative_to(tmp_path)) in removed
+    assert str(sub.relative_to(tmp_path)) in removed
+
+
+def test_broken_file_is_kept(tmp_path: Path) -> None:
+    """Файл, который не парсится, не удаляем — это ошибка форка, а не примера."""
+    from eta.fork_cleanup import clean_tests
+
+    broken = tmp_path / "tau" / "test_broken.py"
+    broken.parent.mkdir(parents=True)
+    broken.write_text("def test(:\n", encoding="utf-8")
+    assert clean_tests(tmp_path) == []
+    assert broken.exists()
