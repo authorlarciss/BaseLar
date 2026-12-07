@@ -2,6 +2,11 @@ name: CI
 
 on:
   push:
+    # Тег запускает сборку дистрибутива и (если включён PUBLISH_ENABLED)
+    # публикацию. Без этой строки dist/publish недостижимы: их условие —
+    # startsWith(github.ref, 'refs/tags/v').
+    tags:
+      - "v*"
     branches:
       - nu
       - omega
